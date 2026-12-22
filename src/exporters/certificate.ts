@@ -1,7 +1,7 @@
 import type { Priority } from '../store/flightStore'
-import { exportContent } from '../content'
-
-const words = exportContent.artwork
+import type { Locale } from '../i18n/locale'
+import { getMessages } from '../i18n/messages'
+import { localizeCity } from '../data/worldCities'
 const ink = '#122e46'
 const gold = '#ab792e'
 const red = '#a2313d'
@@ -46,7 +46,7 @@ function arcLabel(ctx: Paint, value: string, center: number, radius: number, ste
   })
 }
 
-function seal(ctx: Paint, x: number, y: number) {
+function seal(ctx: Paint, x: number, y: number, sealText: string, stampText: string) {
   ctx.save()
   ctx.translate(x, y)
   const foil = ctx.createLinearGradient(-51, -61, 60, 56)
@@ -79,8 +79,8 @@ function seal(ctx: Paint, x: number, y: number) {
   ctx.font = '600 12px ' + mono
   ctx.textBaseline = 'middle'
   ctx.fillStyle = ivory
-  arcLabel(ctx, words.seal, 0, 52, 0.224)
-  arcLabel(ctx, words.stamp, Math.PI, 52, -0.232)
+  arcLabel(ctx, sealText, 0, 52, 0.224)
+  arcLabel(ctx, stampText, Math.PI, 52, -0.232)
   for (const dx of [-52, 52]) star(ctx, dx, 0, 5, '#e9bf70')
   ctx.rotate(Math.PI / 4)
   star(ctx, 0, 0, 24, '#c5984a')
@@ -171,7 +171,11 @@ export function coordinates(lat: number, lng: number) {
 }
 
 /** The preview uses the same full resolution artwork as the saved file. */
-export function drawCertificate(canvas: HTMLCanvasElement, priority: Priority) {
+export function drawCertificate(canvas: HTMLCanvasElement, priority: Priority, locale: Locale = 'en') {
+  const words = getMessages(locale).exportContent.artwork
+  const city = localizeCity(priority.city, locale)
+  const display = locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"Space Grotesk", sans-serif'
+  const body = locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"Inter", sans-serif'
   canvas.width = 2400
   canvas.height = 1600
   const ctx = canvas.getContext('2d')!
@@ -219,15 +223,15 @@ export function drawCertificate(canvas: HTMLCanvasElement, priority: Priority) {
   star(ctx, 600, 465, 11, gold)
   line(ctx, 482, 492, 482, 575, '#bc9d67', 1)
   label(words.destination, 285, 507, '600 17px ' + mono, '#896026', 350, 3)
-  label(priority.city.name, 285, 551, '700 31px ' + display, ink, 352)
+  label(city.name, 285, 551, '700 31px ' + display, ink, 352)
   label(words.gift, 790, 507, '600 17px ' + mono, '#896026', 490, 3)
   const giftFont = priority.gift.length > 66 ? '600 21px ' + display : '600 25px ' + display
   ctx.font = giftFont
   const gift = rows(ctx, priority.gift, 524, 2)
   gift.forEach((str, i) => label(str, 790, 551 + (i - (gift.length - 1) / 2) * 29, giftFont, ink, 537))
-  seal(ctx, 600, 663)
+  seal(ctx, 600, 663, words.seal, words.stamp)
   label(coordinates(priority.city.lat, priority.city.lng), 285, 660, '600 21px ' + mono, ink, 355)
-  label(words.signature, 912, 652, 'italic 40px Georgia, serif', red, 344)
+  label(words.signature, 912, 652, locale === 'zh' ? '700 36px ' + display : 'italic 40px Georgia, serif', red, 344)
   for (const x of [285, 912]) line(ctx, x - 147, 683, x + 147, 683, gold, 1.2)
   label(words.id + '  /  ' + priority.city.code, 285, 706, '600 15px ' + mono, ink, 320, 3)
   label(words.signed, 912, 706, '600 15px ' + mono, ink, 320, 3)

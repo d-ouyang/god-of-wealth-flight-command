@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { content } from '../content'
+import { getMessages } from '../i18n/messages'
+import type { Locale } from '../i18n/locale'
 import geography from '../globe/geography.json'
 
-const hud = content.hud
 const tau = Math.PI * 2
 const contacts = [
   [-0.59, -0.41, 2.1],
@@ -51,7 +51,8 @@ function coastlines(ctx: Surface, w: number, h: number) {
   ctx.globalAlpha = 1
 }
 
-function drawPlate(ctx: Surface, w: number, h: number, r: number) {
+function drawPlate(ctx: Surface, w: number, h: number, r: number, locale: Locale) {
+  const hud = getMessages(locale).content.hud
   const cx = w / 2,
     cy = h / 2
   const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(cx, cy))
@@ -111,7 +112,7 @@ function drawPlate(ctx: Surface, w: number, h: number, r: number) {
   ctx.textAlign = 'center'
   ctx.fillStyle = '#88f9c0'
   const size = h < 130 ? 8 : 10
-  ctx.font = `500 ${size}px "JetBrains Mono", monospace`
+  ctx.font = `500 ${size}px ${locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"JetBrains Mono", monospace'}`
   const offset = r + (h < 130 ? 7 : 9.5)
   ctx.fillText(hud.north, 0, -offset)
   ctx.fillText(hud.east, offset, 0)
@@ -199,7 +200,8 @@ function drawSweep(ctx: Surface, r: number, time: number) {
   signal(ctx, 0, 0, Math.min(3.3, r / 13), true)
 }
 
-export function CrtRadarScope({ reduced }: { reduced: boolean }) {
+export function CrtRadarScope({ reduced, locale }: { reduced: boolean; locale: Locale }) {
+  const hud = getMessages(locale).content.hud
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current!
@@ -245,7 +247,7 @@ export function CrtRadarScope({ reduced }: { reduced: boolean }) {
       canvas.height = plate.height = h * scale
       base.setTransform(scale, 0, 0, scale, 0, 0)
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
-      drawPlate(base, w, h, radius)
+      drawPlate(base, w, h, radius, locale)
       draw(performance.now())
     }
     const observer = new ResizeObserver(resize)
@@ -258,7 +260,7 @@ export function CrtRadarScope({ reduced }: { reduced: boolean }) {
       cancelAnimationFrame(frame)
       observer.disconnect()
     }
-  }, [reduced])
+  }, [reduced, locale])
 
   return (
     <canvas

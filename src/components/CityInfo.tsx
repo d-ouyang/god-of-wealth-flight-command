@@ -1,9 +1,8 @@
 import { CloudSun, Crosshair, MapPin, Pencil, Star, X } from 'lucide-react'
-import type { City } from '../data/worldCities'
+import { localizeCity, type City } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
 import { formatCoords } from '../store/telemetry'
-import { content } from '../content'
-const c = content.stage
+import { useLocale } from '../i18n/LocaleContext'
 export function CityInfo({
   city,
   priority,
@@ -15,7 +14,10 @@ export function CityInfo({
   close: () => void
   edit: () => void
 }) {
-  const gold = city === priority.city
+  const { locale, messages } = useLocale()
+  const c = messages.content.stage
+  const shown = localizeCity(city, locale)
+  const gold = city.code === priority.city.code && city.lat === priority.city.lat && city.lng === priority.city.lng
   return (
     <section className={'panel city-info ' + (gold ? 'gold-info' : '')} aria-label={c.location}>
       <button aria-label={c.close} className="info-x" onClick={close}>
@@ -25,17 +27,17 @@ export function CityInfo({
         {gold ? <Star size={14} /> : <MapPin size={14} />}
         {gold ? c.priority : c.city} · {city.code}
       </div>
-      <h2 dir="auto">{city.name}</h2>
-      <p className="info-country">{city.country}</p>
+      <h2 dir="auto">{shown.name}</h2>
+      <p className="info-country">{shown.country}</p>
       <p className="info-geo">
         <Crosshair size={13} />
         {formatCoords(city)}
       </p>
       <p className="info-weather">
         <CloudSun size={15} />
-        {city.weather}
+        {shown.weather}
       </p>
-      <div className="greeting">{gold && priority.note ? priority.note : city.greeting}</div>
+      <div className="greeting">{gold && priority.note ? priority.note : shown.greeting}</div>
       {gold && (
         <button className="info-edit" onClick={edit}>
           <Pencil size={13} />

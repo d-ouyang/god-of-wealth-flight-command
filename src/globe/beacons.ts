@@ -3,7 +3,9 @@ import type { City } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
 import { clamp, locationVector, TAU, type Point, type Projection } from './math'
 import type { SleighPose } from './sleighBuilder'
-import { content } from '../content'
+import type { Locale } from '../i18n/locale'
+import { localizeCity } from '../data/worldCities'
+import { priorityBeaconLabel } from './priorityLabel'
 type Rect = { x: number; y: number; w: number; h: number }
 export type Marker = { city: City; point: Point; vector: Vector3; rect?: Rect }
 function intersects(a: Rect, b: Rect) {
@@ -70,16 +72,16 @@ function drawPriority(
   height: number,
   small: boolean,
   avoid: Rect[],
+  locale: Locale,
 ) {
   const h = small ? 22 : 31
   ctx.save()
-  const label =
-    shorten(dest.city.name, small ? 10 : 18) +
-    ' · ' +
-    content.stage.for.toUpperCase() +
-    ' ' +
-    shorten(dest.recipient, small ? 9 : 16).toUpperCase()
-  ctx.font = '600 ' + (small ? 10 : 12) + 'px "JetBrains Mono", monospace'
+  const label = priorityBeaconLabel(dest, locale, small)
+  ctx.font =
+    '600 ' +
+    (small ? 10 : 12) +
+    'px ' +
+    (locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"JetBrains Mono", monospace')
   const w = Math.ceil(ctx.measureText(label).width) + (small ? 34 : 40)
   const left = clamp(Math.round(p.x - w - 24), 10, width - w - 10)
   const right = clamp(Math.round(p.x + 24), 10, width - w - 10)
@@ -149,6 +151,7 @@ export function drawCities(
   s: SleighPose,
   hover: City | null,
   focus: City | null,
+  locale: Locale = 'en',
 ) {
   const markers: Marker[] = []
   const small = w < 620
@@ -167,23 +170,27 @@ export function drawCities(
     if (point.z < -0.006 || point.x < 0 || point.y < 0 || point.x > w || point.y > h) continue
     markers.push({ city, point, vector })
     occupied.push({ x: point.x - 5, y: point.y - 5, w: 10, h: 10 })
-    if (city !== priority.city) dot(ctx, point, false, hover === city || focus === city, t)
+    if (city.code !== priority.city.code) dot(ctx, point, false, hover?.code === city.code || focus?.code === city.code, t)
   }
-  const prime = markers.find((m) => m.city === priority.city)
+  const prime = markers.find((m) => m.city.code === priority.city.code)
   if (prime) {
-    prime.rect = drawPriority(ctx, prime.point, priority, w, h, small, occupied)
+    prime.rect = drawPriority(ctx, prime.point, priority, w, h, small, occupied, locale)
     occupied.push(prime.rect)
   }
   ctx.save()
-  ctx.font = '600 ' + (small ? 10.5 : 12.25) + 'px "Inter",sans-serif'
+  ctx.font =
+    '600 ' +
+    (small ? 10.5 : 12.25) +
+    'px ' +
+    (locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"Inter", sans-serif')
   ctx.textBaseline = 'middle'
   ctx.lineJoin = 'round'
   for (const m of markers) {
     const { point: p, city: c } = m
-    if (c === priority.city) continue
-    const selected = hover === c || focus === c
+    if (c.code === priority.city.code) continue
+    const selected = hover?.code === c.code || focus?.code === c.code
     if (!selected && ((small && importance(c) > 7) || p.z < 0.045)) continue
-    const str = c.name
+    const str = localizeCity(c, locale).name
     const width = Math.ceil(ctx.measureText(str).width)
     const dy = small ? 17 : 18
     const positions = [

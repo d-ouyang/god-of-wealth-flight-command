@@ -8,10 +8,9 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react'
-import { content } from '../content'
+import { useLocale } from '../i18n/LocaleContext'
 import type { CameraMode } from '../globe/radarGlobeEngine'
 
-const c = content.command
 const rigs = [Globe2, Telescope, Snowflake, Crosshair]
 type HeaderProps = {
   compact: boolean
@@ -25,6 +24,7 @@ type HeaderProps = {
   openExport: () => void
 }
 export function CameraRigs({ view, mode }: Pick<HeaderProps, 'view' | 'mode'>) {
+  const c = useLocale().messages.content.command
   return (
     <nav className="camera-rigs" aria-label={c.camera}>
       {rigs.map((Icon, i) => (
@@ -53,6 +53,8 @@ export function CommandHeader({
   schedule,
   openExport,
 }: HeaderProps) {
+  const { locale, messages, setLocale } = useLocale()
+  const c = messages.content.command
   return (
     <header className="command-bar">
       <button
@@ -68,6 +70,14 @@ export function CommandHeader({
       </button>
       {!compact && <CameraRigs view={view} mode={mode} />}
       <div className="command-actions">
+        <div role="group" aria-label={c.language} className="speeds languages">
+          <button onClick={() => setLocale('zh')} aria-pressed={locale === 'zh'}>
+            中文
+          </button>
+          <button onClick={() => setLocale('en')} aria-pressed={locale === 'en'}>
+            EN
+          </button>
+        </div>
         <div role="group" aria-label={c.speed} className="speeds">
           {[1, 3, 6].map((s) => (
             <button key={s} onClick={() => setSpeed(s)} aria-pressed={s === speed}>

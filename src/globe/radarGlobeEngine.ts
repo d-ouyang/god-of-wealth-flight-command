@@ -1,7 +1,8 @@
 import { polarCurtain } from './polarCurtain'
 import { OrthographicCamera, Vector3 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { type City, toronto } from '../data/worldCities'
+import { type City, localizeCity, toronto } from '../data/worldCities'
+import type { Locale } from '../i18n/locale'
 import type { Priority } from '../store/flightStore'
 import { blendDirections, clamp, locationVector, type Projection } from './math'
 import { Flight, type FlightFrame, drawRoutes } from './flightArcs'
@@ -55,6 +56,7 @@ export class RadarGlobeEngine {
     public priority: Priority,
     private events: RadarEvents,
     public reduced: boolean,
+    public locale: Locale = 'zh',
   ) {
     this.flight = new Flight(priority)
     this.host.append(this.stars, this.space, this.hud)
@@ -156,6 +158,9 @@ export class RadarGlobeEngine {
     }
     const ctx = this.feed.getContext('2d', { alpha: false })!
     for (const c of [this.stars, this.space, this.hud]) ctx.drawImage(c, 0, 0)
+  }
+  setLocale(locale: Locale) {
+    this.locale = locale
   }
   setPriority(p: Priority, reroute = true) {
     this.priority = p
@@ -279,14 +284,18 @@ export class RadarGlobeEngine {
     this.markers = drawCities(
       ctx,
       this.flight.route,
-      this.priority,
+      {
+        ...this.priority,
+        city: localizeCity(this.priority.city, this.locale),
+      },
       project,
       w,
       h,
       t,
       s,
-      this.hover,
-      this.focus,
+      this.hover ? localizeCity(this.hover, this.locale) : null,
+      this.focus ? localizeCity(this.focus, this.locale) : null,
+      this.locale,
     )
     sleighBadge(ctx, s, w)
     if (this.recording) this.compose()

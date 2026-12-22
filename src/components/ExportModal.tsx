@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Award, Check, Circle, Download, Film, RotateCcw, Square } from 'lucide-react'
 import type { Priority } from '../store/flightStore'
 import type { RadarAudio } from '../audio/radarAudio'
-import { exportContent as copy } from '../content'
+import { useLocale } from '../i18n/LocaleContext'
 import {
   drawCertificate,
   filmSeconds,
@@ -23,6 +23,8 @@ interface ExportProps {
 }
 
 export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
+  const { locale, messages } = useLocale()
+  const copy = messages.exportContent
   const [film, setFilm] = useState(false)
   const [recording, setRecording] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -50,17 +52,17 @@ export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
     const target = art.current
     if (!target) return
     if (!film) {
-      drawCertificate(target, priority)
+      drawCertificate(target, priority, locale)
       let disposed = false
       void document.fonts.ready.then(() => {
-        if (!disposed) drawCertificate(target, priority)
+        if (!disposed) drawCertificate(target, priority, locale)
       })
       return () => {
         disposed = true
       }
     }
-    if (canvas && !movie) return previewFilm(target, canvas, priority)
-  }, [film, priority, canvas, movie])
+    if (canvas && !movie) return previewFilm(target, canvas, priority, locale)
+  }, [film, priority, canvas, movie, locale])
 
   function changeMode(next: boolean) {
     if (next === film) return
@@ -75,7 +77,7 @@ export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
     setError('')
     setSaving(true)
     try {
-      await saveCertificate(art.current, priority)
+      await saveCertificate(art.current, priority, locale)
       audio.chime()
       setSaved(true)
     } catch {

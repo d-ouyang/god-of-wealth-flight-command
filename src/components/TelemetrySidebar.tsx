@@ -11,15 +11,14 @@ import {
   Navigation,
   Star,
   Link2,
-  ArrowUpRight,
 } from 'lucide-react'
 import { useState } from 'react'
-import { content } from '../content'
+import { useLocale } from '../i18n/LocaleContext'
+import { localizeCity } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
 import type { Readout } from '../store/telemetry'
 import type { FlightFrame } from '../globe/flightArcs'
 import { CrtRadarScope } from './CrtRadarScope'
-const h = content.hud
 type HUDProps = {
   priority: Priority
   telemetry: Readout
@@ -42,6 +41,11 @@ export function TelemetrySidebar({
   share,
 }: HUDProps) {
   const [collapsed, collapse] = useState(false)
+  const { locale, messages } = useLocale()
+  const h = messages.content.hud
+  const stage = messages.content.stage
+  const nextCity = localizeCity(frame.next, locale)
+  const priorityCity = localizeCity(priority.city, locale)
   return (
     <aside className={'telemetry ' + (collapsed ? 'folded' : '')} aria-label={h.title}>
       <div className="panel instruments">
@@ -64,7 +68,7 @@ export function TelemetrySidebar({
           </button>
         </div>
         <div className="radar-screen">
-          <CrtRadarScope reduced={reduced} />
+          <CrtRadarScope reduced={reduced} locale={locale} />
         </div>
         <div className="gifts">
           <div className="instrument-label">
@@ -125,7 +129,7 @@ export function TelemetrySidebar({
           </div>
         </div>
         <div className="waypoint-line">
-          <strong dir="auto">{frame.next.name}</strong>
+          <strong dir="auto">{nextCity.name}</strong>
           <span>{t.eta}</span>
         </div>
       </button>
@@ -136,7 +140,7 @@ export function TelemetrySidebar({
             {h.priority}
           </div>
           <div className="priority-line">
-            <strong dir="auto">{priority.city.name}</strong>
+            <strong dir="auto">{priorityCity.name}</strong>
             <span>·</span>
             <span>
               {h.for} <bdi>{priority.recipient}</bdi>
@@ -144,8 +148,8 @@ export function TelemetrySidebar({
           </div>
         </button>
         <button
-          aria-label={content.stage.share}
-          title={content.stage.share}
+          aria-label={stage.share}
+          title={stage.share}
           onClick={share}
           className="link-control"
         >
@@ -154,15 +158,9 @@ export function TelemetrySidebar({
       </div>
       <button className="panel manifest" onClick={onManifest}>
         <List size={17} />
-        {content.stage.manifest}
+        {stage.manifest}
         <ChevronRight size={16} />
       </button>
-      <footer>
-        <a href={content.footer.url} target="_blank" rel="noreferrer">
-          {content.footer.credit}
-          <ArrowUpRight size={11} />
-        </a>
-      </footer>
     </aside>
   )
 }

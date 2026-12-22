@@ -7,9 +7,16 @@ import '@fontsource/inter/latin-600.css'
 import '@fontsource/jetbrains-mono/latin-400.css'
 import '@fontsource/jetbrains-mono/latin-500.css'
 import '@fontsource/jetbrains-mono/latin-600.css'
+import '@fontsource/noto-sans-sc/chinese-simplified-400.css'
+import '@fontsource/noto-sans-sc/chinese-simplified-500.css'
+import '@fontsource/noto-sans-sc/chinese-simplified-600.css'
+import '@fontsource/noto-sans-sc/chinese-simplified-700.css'
 import { createRoot } from 'react-dom/client'
 import './style.css'
 import { App } from './App'
-import { content } from './content'
-document.title = content.command.title
+import { applyDocumentLocale, readLocale } from './i18n/locale'
+import { getMessages } from './i18n/messages'
+
+const locale = readLocale()
+applyDocumentLocale(locale, getMessages(locale).content.command.title)
 createRoot(document.getElementById('root')!).render(<App />)

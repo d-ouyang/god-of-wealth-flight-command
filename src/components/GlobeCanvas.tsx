@@ -1,10 +1,9 @@
 import { useLayoutEffect, useRef, type MutableRefObject } from 'react'
 import { LocateFixed, Minus, Plus, Rotate3D, Mouse, Timer, ScanLine } from 'lucide-react'
-import { content } from '../content'
+import { useLocale } from '../i18n/LocaleContext'
 import { RadarGlobeEngine, type RadarEvents } from '../globe/radarGlobeEngine'
 import type { Priority } from '../store/flightStore'
 import type { Readout } from '../store/telemetry'
-const c = content.stage
 type Props = {
   engine: MutableRefObject<RadarGlobeEngine | null>
   priority: Priority
@@ -17,6 +16,8 @@ export function GlobeCanvas({ engine, priority, events, reduced, telemetry, rese
   const host = useRef<HTMLDivElement>(null)
   const latest = useRef(events)
   latest.current = events
+  const { locale, messages } = useLocale()
+  const c = messages.content.stage
   useLayoutEffect(() => {
     const render = (engine.current = new RadarGlobeEngine(
       host.current!,
@@ -28,12 +29,16 @@ export function GlobeCanvas({ engine, priority, events, reduced, telemetry, rese
         arrived: (city) => latest.current.arrived(city),
       },
       reduced,
+      locale,
     ))
     return () => {
       render.dispose()
       engine.current = null
     }
   }, [])
+  useLayoutEffect(() => {
+    engine.current?.setLocale(locale)
+  }, [locale])
   return (
     <>
       <div className="globe-surface" role="img" aria-label={c.name} ref={host} />

@@ -3,8 +3,8 @@
 本文档根据源码拆解与本地运行核对整理，覆盖项目定位、技术栈、目录结构、运行时架构、功能清单、写死配置、设计规范，以及后续改成个人站点时的修改入口。
 
 - 项目路径：`santa-global-flight-radar-command`
-- 当前语言：英文（`index.html` 为 `lang="en"`）
-- 当前默认主题：Northstar Flight Command / Leo / Toronto
+- 当前语言：默认中文，可切换英文；语言偏好记在浏览器本地
+- 当前默认主题：北极星飞行指挥中心 / Northstar Flight Command / Leo / Toronto
 - 文档用途：先把项目结构和功能固定下来，再按个人信息和目标样式改源码
 
 ---
@@ -26,22 +26,22 @@
 |---|---|
 | 产品形态 | 单页 3D 互动站点 |
 | 运行方式 | 无后端、无外部 API、无账号、无本地持久化数据库 |
-| 状态保存 | URL hash：`#gift=` |
+| 状态保存 | URL hash：`#gift=`；界面语言偏好：`localStorage` 键 `santa.locale` |
 | 构建产物 | `npm run build` 生成静态 `dist/` |
 | 托管方式 | 静态文件即可，`vite.config.ts` 使用 `base: './'` |
 | 许可证 | VibeFather 模板，CC BY-NC 4.0（非商用） |
-| 页脚署名 | `Template by VibeFather`，链接到模板页 |
+| 页脚署名 | 已移除，本轮不保留模板署名 |
 
 默认变量：
 
 | 变量 | 当前默认值 | 作用 |
 |---|---|---|
-| 指挥中心呼号 | `Northstar Flight Command` | 顶栏、页面标题、证书、影片叠字 |
-| 短名 | `Northstar` | 顶栏品牌短名 |
+| 指挥中心呼号 | 中文「北极星飞行指挥中心」/ 英文 `Northstar Flight Command` | 顶栏、页面标题、证书、影片叠字 |
+| 短名 | 中文「北极星」/ 英文 `Northstar` | 顶栏品牌短名 |
 | 收礼人 | `Leo` | 金色信标、优先停靠卡、证书 |
 | 优先城市 | `Toronto` | 金色信标、默认航线插入点 |
-| 礼物清单 | `Wooden Astronomy Telescope & Cocoa Kit` | 规划器、清单、证书 |
-| 调度寄语 | `Look for a golden trail in the sky. Merry Christmas!` | 优先城市详情卡 |
+| 礼物清单 | 中文「木质天文望远镜与热可可礼盒」/ 英文 `Wooden Astronomy Telescope & Cocoa Kit` | 未锁定默认任务随语言切换 |
+| 调度寄语 | 中文「抬头寻找天上的金色轨迹。圣诞快乐！」/ 英文原句 | 未锁定默认任务随语言切换 |
 | 雪橇呼号 | `SANTA-01` | 地球上的雪橇标签 |
 | 雷达识别码 | `NORTHSTAR` | HUD 文案字段，当前界面未单独突出展示 |
 
@@ -654,6 +654,22 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 ---
 
+## 9.1 语言系统
+
+本轮已落地完整双语切换：
+
+- 默认界面语言为中文，不跟随浏览器语言
+- 顶栏提供 `中文` / `EN`，手机顶栏同样保留
+- 访客切换后写入 `santa.locale`，刷新后沿用
+- `#gift=` 不携带语言
+- 文案按 `zh` / `en` 分册，由 `src/i18n/messages.ts` 读取，缺句回退英文
+- 列表城市的名称、国家、天气随语言切换；节日问候保持原文
+- 未锁定默认礼物和寄语随语言切换；锁定后的用户填写内容保持原文
+- 中文界面使用本地 Noto Sans SC
+- 页脚署名已移除
+
+---
+
 ## 10. 本地核对记录
 
 本地预览地址：`http://localhost:5173/`
@@ -667,6 +683,10 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 - 点击优先站打开 Toronto 详情卡
 - 移动端布局与遥测折叠
 - `#gift=` 还原中文收礼人「乐乐」
+- 默认打开为中文，切换英文后刷新仍为英文
+- 中文规划器、证书导出弹窗、手机顶栏语言切换
+- `#gift=` 打开后界面语言仍由本地偏好决定
+- 页脚不再出现 `Template by VibeFather`
 
 ---
 

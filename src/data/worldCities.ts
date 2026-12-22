@@ -1,4 +1,6 @@
-import { cityContent, plannerContent } from '../content'
+import { cityContent } from '../content'
+import type { Locale } from '../i18n/locale'
+import { getMessages } from '../i18n/messages'
 
 export type City = {
   name: string
@@ -85,6 +87,22 @@ export const selectableCities: City[] = [
   city('ZRH', 47.3769, 8.5417),
 ].sort((a, b) => a.name.localeCompare(b.name, 'en'))
 
-export function customCity(name: string, lat: number, lng: number): City {
-  return { name, lat, lng, code: 'CST', ...plannerContent.custom }
+export function customCity(name: string, lat: number, lng: number, locale: Locale = 'en'): City {
+  return { name, lat, lng, code: 'CST', ...getMessages(locale).plannerContent.custom }
+}
+
+export function localizeCity(city: City, locale: Locale): City {
+  if (city.code === 'CST') {
+    return { ...city, ...getMessages(locale).plannerContent.custom }
+  }
+  const entry = getMessages(locale).cityContent[city.code as keyof typeof cityContent]
+  if (!entry) return city
+  const [name, country, greeting, weather] = entry
+  return { ...city, name, country, greeting, weather }
+}
+
+export function citiesFor(locale: Locale): City[] {
+  return selectableCities
+    .map((city) => localizeCity(city, locale))
+    .sort((a, b) => a.name.localeCompare(b.name, locale === 'zh' ? 'zh' : 'en'))
 }

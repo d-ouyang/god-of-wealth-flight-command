@@ -1,5 +1,8 @@
 import type { Priority } from '../store/flightStore'
-import { exportContent as copy } from '../content'
+import type { Locale } from '../i18n/locale'
+import { getMessages } from '../i18n/messages'
+import { exportContent } from '../content'
+import { localizeCity } from '../data/worldCities'
 import { coordinates } from './certificate'
 
 export { drawCertificate } from './certificate'
@@ -18,7 +21,8 @@ export function saveFile(blob: Blob, title: string, recipient: string, extension
   window.setTimeout(() => URL.revokeObjectURL(objectURL), 30000)
 }
 
-export function saveCertificate(canvas: HTMLCanvasElement, priority: Priority) {
+export function saveCertificate(canvas: HTMLCanvasElement, priority: Priority, locale: Locale = 'en') {
+  const copy = getMessages(locale).exportContent
   return new Promise<void>((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (!blob) return reject(new Error(copy.imageError))
@@ -29,7 +33,16 @@ export function saveCertificate(canvas: HTMLCanvasElement, priority: Priority) {
 }
 
 /** Composite the live flight feed and a small set of film-only instrument markings. */
-export function previewFilm(canvas: HTMLCanvasElement, feed: HTMLCanvasElement, priority: Priority) {
+export function previewFilm(
+  canvas: HTMLCanvasElement,
+  feed: HTMLCanvasElement,
+  priority: Priority,
+  locale: Locale = 'en',
+) {
+  const copy = getMessages(locale).exportContent
+  const city = localizeCity(priority.city, locale)
+  const display = locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"Space Grotesk", sans-serif'
+  const mono = locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"JetBrains Mono", monospace'
   const scale = Math.min(1920 / feed.width, 1080 / feed.height, 1.5)
   const w = (canvas.width = Math.max(2, Math.round((feed.width * scale) / 2) * 2))
   const h = (canvas.height = Math.max(2, Math.round((feed.height * scale) / 2) * 2))
@@ -51,7 +64,7 @@ export function previewFilm(canvas: HTMLCanvasElement, feed: HTMLCanvasElement, 
     ctx.fillStyle = gradient
     ctx.fillRect(0, 0, w, h)
     const inset = 36 * sz
-    ctx.font = '600 ' + 20 * sz + 'px "JetBrains Mono", monospace'
+    ctx.font = '600 ' + 20 * sz + 'px ' + mono
     ctx.letterSpacing = 2 * sz + 'px'
     ctx.textAlign = 'left'
     ctx.textBaseline = 'middle'
@@ -66,7 +79,7 @@ export function previewFilm(canvas: HTMLCanvasElement, feed: HTMLCanvasElement, 
     ctx.fillText(copy.artwork.online, w - inset, inset * 1.22)
     ctx.textAlign = 'left'
     ctx.fillStyle = '#fbbf24'
-    ctx.font = '600 ' + 16 * sz + 'px "JetBrains Mono", monospace'
+    ctx.font = '600 ' + 16 * sz + 'px ' + mono
     ctx.fillText(
       copy.artwork.priority + '  /  ' + coordinates(priority.city.lat, priority.city.lng),
       inset,
@@ -74,10 +87,10 @@ export function previewFilm(canvas: HTMLCanvasElement, feed: HTMLCanvasElement, 
       w - 2 * inset,
     )
     ctx.fillStyle = '#edf6ff'
-    ctx.font = '600 ' + 31 * sz + 'px "Space Grotesk", sans-serif'
+    ctx.font = '600 ' + 31 * sz + 'px ' + display
     ctx.letterSpacing = '0px'
     ctx.fillText(
-      priority.city.name + '  ·  ' + priority.recipient,
+      city.name + '  ·  ' + priority.recipient,
       inset,
       h - inset * 1.1,
       w - 2 * inset,
@@ -138,7 +151,7 @@ export function interceptFilm(
   events: RecorderEvents,
 ) {
   const mimeType = filmType()
-  if (!mimeType) throw new Error(copy.unsupported)
+  if (!mimeType) throw new Error(exportContent.unsupported)
   const stream = canvas.captureStream(frameRate)
   audio?.getAudioTracks().forEach((track) => stream.addTrack(track.clone()))
   let timer = 0,

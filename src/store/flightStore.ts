@@ -1,9 +1,31 @@
-import { customCity, selectableCities, toronto, type City } from '../data/worldCities'
-import { plannerContent } from '../content'
+import { customCity, localizeCity, selectableCities, toronto, type City } from '../data/worldCities'
+import type { Locale } from '../i18n/locale'
+import { readLocale } from '../i18n/locale'
+import { getMessages } from '../i18n/messages'
 
 export type Priority = { recipient: string; city: City; gift: string; note: string }
 
-export const defaultPriority: Priority = { ...plannerContent.initial, city: toronto }
+export function defaultPriorityFor(locale: Locale): Priority {
+  const initial = getMessages(locale).plannerContent.initial
+  return {
+    recipient: initial.recipient,
+    city: localizeCity(toronto, locale),
+    gift: initial.gift,
+    note: initial.note,
+  }
+}
+
+export function isUnlockedDefault(priority: Priority, locale: Locale) {
+  const baseline = defaultPriorityFor(locale)
+  return (
+    priority.recipient === baseline.recipient &&
+    priority.city.code === baseline.city.code &&
+    priority.gift === baseline.gift &&
+    priority.note === baseline.note
+  )
+}
+
+export const defaultPriority: Priority = defaultPriorityFor('en')
 export const priorityLimits = { recipient: 64, city: 80, gift: 140, note: 280 } as const
 
 function encode(priority: Priority): string {
@@ -36,13 +58,13 @@ function decodeCity(value: unknown): City | undefined {
 
 export function readPriority(): Priority {
   const hash = window.location.hash
-  if (!hash.startsWith('#gift=') || hash.length > 8192) return defaultPriority
+  if (!hash.startsWith('#gift=') || hash.length > 8192) return defaultPriorityFor(readLocale())
   try {
     const binary = atob(hash.slice(6).replace(/-/g, '+').replace(/_/g, '/'))
     const data: unknown = JSON.parse(
       new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0))),
     )
-    if (!Array.isArray(data)) return defaultPriority
+    if (!Array.isArray(data)) return defaultPriorityFor(readLocale())
     const [recipient, destination, gift, note] = data
     const city = decodeCity(destination)
     if (
@@ -51,10 +73,10 @@ export function readPriority(): Priority {
       !hasText(gift, priorityLimits.gift) ||
       !hasText(note, priorityLimits.note, true)
     )
-      return defaultPriority
+      return defaultPriorityFor(readLocale())
     return { recipient: recipient.trim(), city, gift: gift.trim(), note: note.trim() }
   } catch {
-    return defaultPriority
+    return defaultPriorityFor(readLocale())
   }
 }
 

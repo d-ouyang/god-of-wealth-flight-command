@@ -6,7 +6,7 @@
   color: #edf6ff;
   background: #040a12;
   font:
-    400 14px/1.4 Inter,
+    400 14px/1.4 var(--body),
     sans-serif;
   color-scheme: dark;
   --emerald: #34f5a4;
@@ -16,6 +16,11 @@
   --line: rgba(129, 173, 212, 0.2);
   --mono: 'JetBrains Mono', monospace;
   --heading: 'Space Grotesk', sans-serif;
+  --body: Inter, sans-serif;
+}
+html[lang='zh-CN'] {
+  --heading: 'Noto Sans SC', sans-serif;
+  --body: 'Noto Sans SC', sans-serif;
   --gutter: 24px;
   --hud: 296px;
   --header: 50px;

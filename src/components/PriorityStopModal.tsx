@@ -9,19 +9,20 @@ import {
   Navigation,
   UserRound,
 } from 'lucide-react'
-import { customCity, selectableCities, toronto } from '../data/worldCities'
-import { plannerContent } from '../content'
+import { citiesFor, customCity, localizeCity, toronto } from '../data/worldCities'
+import { useLocale } from '../i18n/LocaleContext'
 import { priorityLimits, type Priority } from '../store/flightStore'
 import { PlannerDialog } from './PlannerDialog'
-
-const copy = plannerContent.editor
 
 type Props = { priority: Priority; onClose: () => void; onLock: (priority: Priority) => void }
 
 export function PriorityStopModal({ priority, onClose, onLock }: Props) {
+  const { locale, messages } = useLocale()
+  const copy = messages.plannerContent.editor
+  const cities = citiesFor(locale)
   const isCustom = priority.city.code === 'CST'
   const [custom, setCustom] = useState(isCustom)
-  const [destination, setDestination] = useState(isCustom ? toronto : priority.city)
+  const [destination, setDestination] = useState(isCustom ? localizeCity(toronto, locale) : localizeCity(priority.city, locale))
   const [name, setName] = useState(isCustom ? priority.city.name : '')
   const [lat, setLat] = useState(isCustom ? String(priority.city.lat) : '')
   const [lng, setLng] = useState(isCustom ? String(priority.city.lng) : '')
@@ -39,7 +40,7 @@ export function PriorityStopModal({ priority, onClose, onLock }: Props) {
         return
       }
     }
-    const city = custom ? customCity(name.trim(), Number(lat), Number(lng)) : destination
+    const city = custom ? customCity(name.trim(), Number(lat), Number(lng), locale) : destination
     onLock({ recipient: recipient.trim(), city, gift: gift.trim(), note: note.trim() })
   }
 
@@ -104,15 +105,15 @@ export function PriorityStopModal({ priority, onClose, onLock }: Props) {
                   <select
                     id="np-city"
                     name="city"
-                    value={destination.name}
+                    value={localizeCity(destination, locale).name}
                     onChange={(e) => {
-                      const next = selectableCities.find((c) => c.name === e.target.value)
+                      const next = cities.find((c) => c.name === e.target.value)
                       if (next) setDestination(next)
                       else setCustom(true)
                     }}
                   >
                     <option value="custom">{copy.customOption}</option>
-                    {selectableCities.map((city) => (
+                    {cities.map((city) => (
                       <option key={city.code} value={city.name}>
                         {city.name === city.country ? city.name : [city.name, city.country].join(', ')}
                       </option>

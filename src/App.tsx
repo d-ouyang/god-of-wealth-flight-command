@@ -8,17 +8,33 @@ import { ExportModal } from './components/ExportModal'
 import { FlightManifest } from './components/FlightManifest'
 import { CityInfo } from './components/CityInfo'
 import { RadarAudio } from './audio/radarAudio'
-import { content } from './content'
-import { readPriority, savePriority, copyLink, shareURL, type Priority } from './store/flightStore'
+import { LocaleProvider } from './i18n/LocaleContext'
+import { applyDocumentLocale, readLocale, writeLocale, type Locale } from './i18n/locale'
+import { getMessages } from './i18n/messages'
+import {
+  defaultPriorityFor,
+  isUnlockedDefault,
+  readPriority,
+  savePriority,
+  copyLink,
+  shareURL,
+  type Priority,
+} from './store/flightStore'
 import { instruments } from './store/telemetry'
 import { Flight, flightRoute } from './globe/flightArcs'
 import { type CameraMode, type RadarGlobeEngine } from './globe/radarGlobeEngine'
 import type { City } from './data/worldCities'
 
 type Modal = 'export' | 'manifest' | 'planner' | null
-const c = content.stage
+
+function hasGiftHash() {
+  return window.location.hash.startsWith('#gift=')
+}
+
 export function App() {
-  const [priority, setPriority] = useState(readPriority)
+  const [locale, setLocaleState] = useState<Locale>(readLocale)
+  const [locked, setLocked] = useState(hasGiftHash)
+  const [priority, setPriority] = useState(() => (hasGiftHash() ? readPriority() : defaultPriorityFor(readLocale())))
   const [frame, setFrame] = useState(() => new Flight(priority).frame())
   const [speed, setSpeed] = useState(1)
   const [mode, setMode] = useState<CameraMode>(0)
@@ -32,6 +48,24 @@ export function App() {
   const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   const engine = useRef<RadarGlobeEngine | null>(null)
   const telemetry = instruments(frame)
+  const messages = getMessages(locale)
+  const c = messages.content.stage
+
+  function setLocale(next: Locale) {
+    writeLocale(next)
+    setLocaleState(next)
+    applyDocumentLocale(next, getMessages(next).content.command.title)
+    if (!locked) {
+      const nextPriority = defaultPriorityFor(next)
+      setPriority(nextPriority)
+      engine.current?.setPriority(nextPriority, false)
+    }
+    engine.current?.setLocale(next)
+  }
+
+  useEffect(() => {
+    applyDocumentLocale(locale, messages.content.command.title)
+  }, [locale, messages.content.command.title])
 
   useEffect(() => {
     const viewport = matchMedia('(max-width: 800px)')
@@ -44,6 +78,7 @@ export function App() {
     }
     const load = () => {
       const p = readPriority()
+      setLocked(hasGiftHash())
       setPriority(p)
       setCity(null)
       setMode(3)
@@ -82,12 +117,12 @@ export function App() {
     if (n === 1) audio.bells()
     else audio.chime()
   }
-  function select(c: City | null) {
-    setCity(c)
-    if (!c) return
-    const n = c === priority.city ? 3 : 0
+  function select(next: City | null) {
+    setCity(next)
+    if (!next) return
+    const n = next.code === priority.city.code ? 3 : 0
     setMode(n)
-    engine.current?.setView(n, c)
+    engine.current?.setView(n, next)
     audio.ping()
   }
   function open(next: Modal) {
@@ -97,13 +132,14 @@ export function App() {
     setModal(next)
     if (next) audio.chime()
   }
-  async function share(link: string, locked: boolean) {
+  async function share(link: string, lockedShare: boolean) {
     const done = await copyLink(link)
-    if (done) setToast({ label: locked ? c.routed : c.copied })
+    if (done) setToast({ label: lockedShare ? c.routed : c.copied })
     else setToast({ label: c.copyFailed, link })
   }
   function lock(p: Priority) {
     const link = savePriority(p)
+    setLocked(true)
     setPriority(p)
     setCity(null)
     setModal(null)
@@ -113,93 +149,97 @@ export function App() {
     void share(link, true)
   }
   return (
-    <div className="console-shell">
-      <CommandHeader
-        compact={compact}
-        mode={mode}
-        view={view}
-        speed={speed}
-        setSpeed={(s) => {
-          setSpeed(s)
-          if (engine.current) engine.current.speed = s
-          audio.chime()
-        }}
-        sound={sound}
-        toggle={() => {
-          audio.setEnabled(!sound)
-          setSound(!sound)
-        }}
-        schedule={() => open('planner')}
-        openExport={() => open('export')}
-      />
-      <main className="mission">
-        <section className="stage">
-          <GlobeCanvas
-            engine={engine}
+    <LocaleProvider locale={locale} setLocale={setLocale}>
+      <div className="console-shell">
+        <CommandHeader
+          compact={compact}
+          mode={mode}
+          view={view}
+          speed={speed}
+          setSpeed={(s) => {
+            setSpeed(s)
+            if (engine.current) engine.current.speed = s
+            audio.chime()
+          }}
+          sound={sound}
+          toggle={() => {
+            audio.setEnabled(!sound)
+            setSound(!sound)
+          }}
+          schedule={() => open('planner')}
+          openExport={() => open('export')}
+        />
+        <main className="mission">
+          <section className="stage">
+            <GlobeCanvas
+              engine={engine}
+              priority={priority}
+              reduced={reduced}
+              telemetry={telemetry}
+              reset={() => view(0)}
+              events={{ telemetry: setFrame, mode: setMode, select, arrived: () => audio.bells() }}
+            />
+            {compact && <CameraRigs view={view} mode={mode} />}
+          </section>
+          {city && (
+            <CityInfo
+              city={city}
+              priority={priority}
+              close={() => setCity(null)}
+              edit={() => open('planner')}
+            />
+          )}
+          <TelemetrySidebar
             priority={priority}
             reduced={reduced}
             telemetry={telemetry}
-            reset={() => view(0)}
-            events={{ telemetry: setFrame, mode: setMode, select, arrived: () => audio.bells() }}
+            frame={frame}
+            onNext={() => select(frame.next)}
+            onPriority={() => select(priority.city)}
+            onManifest={() => open('manifest')}
+            share={() => {
+              audio.chime()
+              void share(shareURL(priority), false)
+            }}
           />
-          {compact && <CameraRigs view={view} mode={mode} />}
-        </section>
-        {city && (
-          <CityInfo
-            city={city}
+        </main>
+        {modal === 'manifest' && (
+          <FlightManifest
             priority={priority}
-            close={() => setCity(null)}
-            edit={() => open('planner')}
+            route={flightRoute(priority)}
+            nextIndex={frame.nextIndex}
+            onSelect={select}
+            onClose={() => open(null)}
           />
         )}
-        <TelemetrySidebar
-          priority={priority}
-          reduced={reduced}
-          telemetry={telemetry}
-          frame={frame}
-          onNext={() => select(frame.next)}
-          onPriority={() => select(priority.city)}
-          onManifest={() => open('manifest')}
-          share={() => {
-            audio.chime()
-            void share(shareURL(priority), false)
-          }}
-        />
-      </main>
-      {modal === 'manifest' && (
-        <FlightManifest
-          priority={priority}
-          route={flightRoute(priority)}
-          nextIndex={frame.nextIndex}
-          onSelect={select}
-          onClose={() => open(null)}
-        />
-      )}
-      {modal === 'planner' && (
-        <PriorityStopModal priority={priority} onLock={lock} onClose={() => open(null)} />
-      )}
-      {modal === 'export' && (
-        <ExportModal priority={priority} audio={audio} canvas={feed} onClose={() => open(null)} />
-      )}
-      {toast && (
-        <div role="status" className="toast panel">
-          <CheckCircle2 size={17} />
-          <div>
-            {toast.label}
-            {toast.link && (
-              <input
-                readOnly
-                onFocus={(e) => e.target.select()}
-                value={toast.link}
-                aria-label={c.copyFailed}
-              />
-            )}
+        {modal === 'planner' && (
+          <PriorityStopModal priority={priority} onLock={lock} onClose={() => open(null)} />
+        )}
+        {modal === 'export' && (
+          <ExportModal priority={priority} audio={audio} canvas={feed} onClose={() => open(null)} />
+        )}
+        {toast && (
+          <div role="status" className="toast panel">
+            <CheckCircle2 size={17} />
+            <div>
+              {toast.label}
+              {toast.link && (
+                <input
+                  readOnly
+                  onFocus={(e) => e.target.select()}
+                  value={toast.link}
+                  aria-label={c.copyFailed}
+                />
+              )}
+            </div>
+            <button aria-label={c.dismiss} onClick={() => setToast(null)}>
+              <X size={16} />
+            </button>
           </div>
-          <button aria-label={c.dismiss} onClick={() => setToast(null)}>
-            <X size={16} />
-          </button>
-        </div>
-      )}
-    </div>
+        )}
+      </div>
+    </LocaleProvider>
   )
 }
+
+export { isUnlockedDefault }

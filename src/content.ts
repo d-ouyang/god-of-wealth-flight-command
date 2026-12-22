@@ -14,6 +14,7 @@ export const content = {
     scheduleLong: 'Schedule My City',
     export: 'Export',
     exportLong: 'Certificate & Film',
+    language: 'Interface language',
   },
   stage: {
     live: 'Live',

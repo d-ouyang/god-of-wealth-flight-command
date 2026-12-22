@@ -1,11 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { ChevronRight, CircleDot, Gift, ListOrdered, Navigation, Star } from 'lucide-react'
-import { plannerContent } from '../content'
-import type { City } from '../data/worldCities'
+import { useLocale } from '../i18n/LocaleContext'
+import { localizeCity, type City } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
 import { PlannerDialog } from './PlannerDialog'
-
-const copy = plannerContent.manifest
 
 type Props = {
   priority: Priority
@@ -16,6 +14,9 @@ type Props = {
 }
 
 export function FlightManifest({ priority, onClose, route, nextIndex, onSelect }: Props) {
+  const { locale, messages } = useLocale()
+  const copy = messages.plannerContent.manifest
+  const shownPriority = { ...priority, city: localizeCity(priority.city, locale) }
   const activeRow = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     activeRow.current?.scrollIntoView({ block: 'nearest' })
@@ -41,7 +42,7 @@ export function FlightManifest({ priority, onClose, route, nextIndex, onSelect }
           <Gift size={19} />
           <span>
             <strong>
-              {copy.for} <bdi>{priority.recipient}</bdi> · <bdi>{priority.city.name}</bdi>
+              {copy.for} <bdi>{priority.recipient}</bdi> · <bdi>{shownPriority.city.name}</bdi>
             </strong>
             <span dir="auto">{priority.gift}</span>
           </span>
@@ -58,6 +59,7 @@ export function FlightManifest({ priority, onClose, route, nextIndex, onSelect }
       </div>
       <ol className="np-log">
         {route.map((city, index) => {
+          const shown = localizeCity(city, locale)
           const isPriority = city.code === priority.city.code
           const active = index === nextIndex
           const departed = index === (nextIndex + route.length - 1) % route.length
@@ -80,8 +82,8 @@ export function FlightManifest({ priority, onClose, route, nextIndex, onSelect }
                   )}
                 </span>
                 <span className="np-label">
-                  <strong dir="auto">{city.name}</strong>
-                  <span>{city.weather}</span>
+                  <strong dir="auto">{shown.name}</strong>
+                  <span>{shown.weather}</span>
                 </span>
                 <span className="np-status">
                   {active
