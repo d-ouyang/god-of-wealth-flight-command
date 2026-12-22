@@ -9,10 +9,14 @@ export { drawCertificate } from './certificate'
 export const filmSeconds = 20
 const frameRate = 60
 
+export function downloadName(title: string, recipient: string, extension: 'webm' | 'png') {
+  const suffix = recipient.replace(/[^\p{L}\p{N}-]+/gu, '-').replace(/^-|-$/g, '')
+  return title + (suffix && '-' + suffix) + '.' + extension
+}
+
 export function saveFile(blob: Blob, title: string, recipient: string, extension: 'webm' | 'png') {
   const a = document.createElement('a')
-  const suffix = recipient.replace(/[^\p{L}\p{N}-]+/gu, '-').replace(/^-|-$/g, '')
-  a.download = title + (suffix && '-' + suffix) + '.' + extension
+  a.download = downloadName(title, recipient, extension)
   const objectURL = URL.createObjectURL(blob)
   a.href = objectURL
   document.body.appendChild(a)

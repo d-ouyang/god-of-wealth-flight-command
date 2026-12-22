@@ -4,14 +4,16 @@ import { getMessages, pickText } from './messages'
 describe('bilingual messages', () => {
   it('returns Chinese command copy for zh', () => {
     const zh = getMessages('zh')
-    expect(zh.content.command.title).toBe('北极星飞行指挥中心')
-    expect(zh.content.command.short).toBe('北极星')
+    expect(zh.content.command.title).toBe('财神除夕指挥中心')
+    expect(zh.content.command.short).toBe('财神')
     expect(zh.content.command.schedule).not.toBe('Schedule City')
   })
 
   it('returns English command copy for en', () => {
     const en = getMessages('en')
-    expect(en.content.command.title).toBe('Northstar Flight Command')
+    expect(en.content.command.title).toBe("God of Wealth New Year's Eve Command")
+    expect(en.content.command.short).toBe('God of Wealth')
+    expect(en.content.command.title).not.toContain('Caishen')
     expect(en.content.command.schedule).toBe('Schedule City')
   })
 
@@ -24,10 +26,26 @@ describe('bilingual messages', () => {
     const zh = getMessages('zh')
     expect(zh.content.hud.mach).toBe('Mach')
     expect(zh.content.hud.eta).toBe('ETA')
-    expect(zh.content.stage.sleigh).toBe('SANTA-01')
+    expect(zh.content.stage.sleigh).toBe('财神-01')
+    expect(getMessages('en').content.stage.sleigh).toBe('God of Wealth-01')
     expect(zh.content.hud.feet).toBe('ft')
     expect(zh.content.hud.range).toBe('500 NM')
     expect(zh.exportContent.artwork.online).toBe('LIVE')
+  })
+
+  it('uses New Year Eve flight and zenith camera copy', () => {
+    const zh = getMessages('zh')
+    const en = getMessages('en')
+    expect(zh.content.stage.flight).toBe('除夕航行')
+    expect(zh.content.command.cameras[1]).toBe('财神追焦')
+    expect(zh.content.command.cameras[2]).toBe('中天视角')
+    expect(zh.content.hud.gifts).toBe('已派送元宝')
+    expect(zh.content.hud.carrots).toBe('金元宝储备')
+    expect(en.content.stage.flight).toBe("New Year's Eve Flight")
+    expect(en.content.command.cameras[1]).toBe('God of Wealth Chase')
+    expect(en.content.command.cameras[2]).toBe('Zenith View')
+    expect(en.content.hud.gifts).toBe('Ingots Delivered')
+    expect(en.content.hud.carrots).toBe('Gold Ingot Reserve')
   })
 
   it('translates radar directions in Chinese', () => {
@@ -39,30 +57,51 @@ describe('bilingual messages', () => {
   })
 
   it('uses confirmed default gift and note copy', () => {
-    expect(getMessages('zh').plannerContent.initial.gift).toBe('木质天文望远镜与热可可礼盒')
-    expect(getMessages('zh').plannerContent.initial.note).toBe('抬头寻找天上的金色轨迹。圣诞快乐！')
-    expect(getMessages('en').plannerContent.initial.gift).toBe('Wooden Astronomy Telescope & Cocoa Kit')
-    expect(getMessages('zh').plannerContent.initial.recipient).toBe('Leo')
+    expect(getMessages('zh').plannerContent.initial.gift).toBe('老婆的冰激凌和念念的玩偶')
+    expect(getMessages('zh').plannerContent.initial.note).toBe('今夜月色真美')
+    expect(getMessages('en').plannerContent.initial.gift).toBe('老婆的冰激凌和念念的玩偶')
+    expect(getMessages('en').plannerContent.initial.note).toBe('今夜月色真美')
+    expect(getMessages('zh').plannerContent.initial.recipient).toBe('欧阳')
+    expect(getMessages('en').plannerContent.initial.recipient).toBe('Ouyang')
   })
 
   it('localizes Toronto and keeps Reykjavik greeting', () => {
     expect(getMessages('zh').cityContent.YYZ[0]).toBe('多伦多')
     expect(getMessages('en').cityContent.YYZ[0]).toBe('Toronto')
-    expect(getMessages('zh').cityContent.REK[2]).toBe('Gleðileg jól!')
+    expect(getMessages('zh').cityContent.REK[2]).toBe('Gleðilegt nýtt ár!')
+  })
+
+  it('uses Chinese city fortune greetings and local New Year greetings', () => {
+    expect(getMessages('zh').cityContent.SHA[2]).toBe('恭喜发财')
+    expect(getMessages('zh').cityContent.PEK[2]).toBe('恭喜发财')
+    expect(getMessages('en').cityContent.SHA[2]).toBe('Gong Xi Fa Cai')
+    expect(getMessages('en').cityContent.PEK[2]).toBe('Gong Xi Fa Cai')
+    expect(getMessages('en').cityContent.PAR[2]).toBe('Bonne année !')
+    expect(getMessages('zh').cityContent.PAR[2]).toBe('Bonne année !')
   })
 
   it('localizes custom city placeholders', () => {
-    expect(getMessages('zh').plannerContent.custom.greeting).toBe('圣诞快乐！')
-    expect(getMessages('en').plannerContent.custom.greeting).toBe('Merry Christmas!')
+    expect(getMessages('zh').plannerContent.custom.greeting).toBe('恭喜发财')
+    expect(getMessages('en').plannerContent.custom.greeting).toBe('Happy New Year')
   })
 
   it('uses Chinese certificate ritual words and filenames', () => {
     const zh = getMessages('zh').exportContent
-    expect(zh.artwork.title).toBe('飞行放行')
-    expect(zh.artwork.signature).toBe('圣诞老人')
+    const en = getMessages('en').exportContent
+    expect(zh.artwork.command).toBe('财神除夕指挥中心')
+    expect(zh.artwork.subheading).toBe('除夕官方证书')
+    expect(zh.artwork.signature).toBe('财神')
     expect(zh.artwork.stamp).toBe('已放行')
-    expect(zh.artwork.seal).toBe('北极')
-    expect(zh.certificateFile).toBe('北极飞行放行证书')
-    expect(zh.filmFile).toBe('雪橇拦截')
+    expect(zh.artwork.seal).toBe('除夕')
+    expect(zh.film).toBe('财神巡航')
+    expect(zh.certificateFile).toBe('除夕官方证书')
+    expect(zh.filmFile).toBe('财神巡航')
+    expect(en.artwork.signature).toBe('God of Wealth')
+    expect(en.artwork.seal).toBe("NEW YEAR'S EVE")
+    expect(en.film).toBe('God of Wealth Cruise')
+    expect(en.certificateFile).toBe('New-Years-Eve-Certificate')
+    expect(en.filmFile).toBe('God-of-Wealth-Cruise')
+    expect(zh.artwork.signature).not.toBe('圣诞老人')
+    expect(en.artwork.signature).not.toBe('Santa Claus')
   })
 })

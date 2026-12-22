@@ -16,6 +16,6 @@ describe('localized cities', () => {
   it('keeps custom city names unchanged', () => {
     const custom = { name: '海边小镇', country: 'Custom waypoint', lat: 1, lng: 2, greeting: 'Merry Christmas!', weather: 'Awaiting weather report', code: 'CST' }
     expect(localizeCity(custom, 'zh').name).toBe('海边小镇')
-    expect(localizeCity(custom, 'zh').greeting).toBe('圣诞快乐！')
+    expect(localizeCity(custom, 'zh').greeting).toBe('恭喜发财')
   })
 })

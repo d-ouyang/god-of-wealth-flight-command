@@ -7,11 +7,14 @@ export function pickText(locale: Locale, zh: string, en: string) {
   return en
 }
 
+const chineseCityCodes = new Set(['PEK', 'SHA', 'HKG', 'TPE'])
+
 function zhCities() {
   const localized = { ...cityContent } as Record<string, readonly [string, string, string, string]>
   for (const [code, entry] of Object.entries(cityContent)) {
     const zh = zhCityNames[code]
-    localized[code] = zh ? [zh[0], zh[1], entry[2], zh[2]] : entry
+    const greeting = chineseCityCodes.has(code) ? '恭喜发财' : entry[2]
+    localized[code] = zh ? [zh[0], zh[1], greeting, zh[2]] : entry
   }
   return localized as typeof cityContent
 }

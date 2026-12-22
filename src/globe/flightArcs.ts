@@ -1,5 +1,5 @@
 import { CatmullRomCurve3, Vector3 } from 'three'
-import { routeCities, toronto, type City } from '../data/worldCities'
+import { routeCities, type City } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
 import { blendDirections, clamp, locationVector, type Projection } from './math'
 
@@ -7,22 +7,19 @@ export function flightRoute(p: Priority) {
   const same = (c: City) =>
     Math.abs(c.lat - p.city.lat) < 0.0001 && Math.abs(c.lng - p.city.lng) < 0.0001
   if (routeCities.some(same)) return routeCities.map((c) => (same(c) ? p.city : c))
-  // Keep the scheduled Toronto approach over the Atlantic. For other stops,
-  // insert the shortest detour along the existing sequence of great circles.
+  // Insert the shortest detour along the existing sequence of great circles.
   let insert = routeCities.length - 1,
     best = Infinity
-  if (p.city.code !== toronto.code) {
-    const target = locationVector(p.city)
-    routeCities.forEach((c, i) => {
-      const a = locationVector(c),
-        b = locationVector(routeCities[(i + 1) % routeCities.length])
-      const cost = a.angleTo(target) + target.angleTo(b) - a.angleTo(b)
-      if (cost < best) {
-        best = cost
-        insert = i + 1
-      }
-    })
-  }
+  const target = locationVector(p.city)
+  routeCities.forEach((c, i) => {
+    const a = locationVector(c),
+      b = locationVector(routeCities[(i + 1) % routeCities.length])
+    const cost = a.angleTo(target) + target.angleTo(b) - a.angleTo(b)
+    if (cost < best) {
+      best = cost
+      insert = i + 1
+    }
+  })
   return [...routeCities.slice(0, insert), p.city, ...routeCities.slice(insert)]
 }
 export function makeArc(from: City, to: City) {
@@ -59,10 +56,8 @@ export class Flight {
   constructor(p: Priority) {
     this.route = flightRoute(p)
     this.arcs = makeArcs(this.route)
-    if (p.city.code !== toronto.code) {
-      this.index = (this.route.indexOf(p.city) + this.route.length - 1) % this.route.length
-      this.progress = 0.38
-    }
+    this.index = (this.route.indexOf(p.city) + this.route.length - 1) % this.route.length
+    this.progress = 0.38
   }
   reroute(p: Priority) {
     const prev = this.frame()

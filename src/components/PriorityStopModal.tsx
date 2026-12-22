@@ -9,7 +9,7 @@ import {
   Navigation,
   UserRound,
 } from 'lucide-react'
-import { citiesFor, customCity, localizeCity, toronto } from '../data/worldCities'
+import { citiesFor, customCity, localizeCity, shanghai } from '../data/worldCities'
 import { useLocale } from '../i18n/LocaleContext'
 import { priorityLimits, type Priority } from '../store/flightStore'
 import { PlannerDialog } from './PlannerDialog'
@@ -22,7 +22,7 @@ export function PriorityStopModal({ priority, onClose, onLock }: Props) {
   const cities = citiesFor(locale)
   const isCustom = priority.city.code === 'CST'
   const [custom, setCustom] = useState(isCustom)
-  const [destination, setDestination] = useState(isCustom ? localizeCity(toronto, locale) : localizeCity(priority.city, locale))
+  const [destination, setDestination] = useState(isCustom ? localizeCity(shanghai, locale) : localizeCity(priority.city, locale))
   const [name, setName] = useState(isCustom ? priority.city.name : '')
   const [lat, setLat] = useState(isCustom ? String(priority.city.lat) : '')
   const [lng, setLng] = useState(isCustom ? String(priority.city.lng) : '')
@@ -135,7 +135,7 @@ export function PriorityStopModal({ priority, onClose, onLock }: Props) {
                   min="-90"
                   max="90"
                   step="any"
-                  placeholder={String(toronto.lat)}
+                  placeholder={String(shanghai.lat)}
                   value={lat}
                   onChange={(e) => setLat(e.target.value)}
                 />
@@ -149,7 +149,7 @@ export function PriorityStopModal({ priority, onClose, onLock }: Props) {
                   min="-180"
                   max="180"
                   step="any"
-                  placeholder={String(toronto.lng)}
+                  placeholder={String(shanghai.lng)}
                   value={lng}
                   onChange={(e) => setLng(e.target.value)}
                 />

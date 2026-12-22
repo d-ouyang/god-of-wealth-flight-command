@@ -1,26 +1,26 @@
-# 圣诞老人全球飞行雷达指挥中心 — 项目架构文档
+# 财神除夕飞行指挥中心 — 项目架构文档
 
 本文档根据源码拆解与本地运行核对整理，覆盖项目定位、技术栈、目录结构、运行时架构、功能清单、写死配置、设计规范，以及后续改成个人站点时的修改入口。
 
 - 项目路径：`santa-global-flight-radar-command`
 - 当前语言：默认中文，可切换英文；语言偏好记在浏览器本地
-- 当前默认主题：北极星飞行指挥中心 / Northstar Flight Command / Leo / Toronto
+- 当前默认主题：财神除夕指挥中心 / God of Wealth New Year's Eve Command / 欧阳 / 上海
 - 文档用途：先把项目结构和功能固定下来，再按个人信息和目标样式改源码
 
 ---
 
 ## 1. 项目定位
 
-这是一套纯前端的 Three.js 3D 互动站点，模拟圣诞老人在平安夜沿地球航线派送礼物。打开页面后可见：
+这是一套纯前端的 Three.js 3D 互动站点，模拟财神在除夕沿地球航线派送。打开页面后可见：
 
-- 发光夜地球、金色城市灯火、北极极光
-- 沿大圆航线飞行的圣诞雪橇与星尘尾迹
+- 发光夜地球、金色城市灯火、极地极光
+- 沿大圆航线飞行的飞行器与星尘尾迹
 - 右侧航天测控风格遥测 HUD 与 CRT 雷达屏
 - 可定制的金色优先停靠站
 - 可分享的 `#gift=` 任务链接
-- 飞行放行证书 PNG 与 20 秒雪橇拦截 WebM
+- 除夕官方证书 PNG 与 20 秒财神巡航 WebM
 
-产品气质是「复古航天测控中心 + 北欧圣诞」：深空底、荧光绿雷达、金色城市灯火、绯红雪橇信标。
+产品气质仍是「复古航天测控中心」：深空底、荧光绿雷达、金色城市灯火。本轮已把可见文案改成除夕财神主题；3D 飞行模型仍沿用原造型，下一轮再换成财神送元宝。
 
 | 项 | 内容 |
 |---|---|
@@ -36,14 +36,14 @@
 
 | 变量 | 当前默认值 | 作用 |
 |---|---|---|
-| 指挥中心呼号 | 中文「北极星飞行指挥中心」/ 英文 `Northstar Flight Command` | 顶栏、页面标题、证书、影片叠字 |
-| 短名 | 中文「北极星」/ 英文 `Northstar` | 顶栏品牌短名 |
-| 收礼人 | `Leo` | 金色信标、优先停靠卡、证书 |
-| 优先城市 | `Toronto` | 金色信标、默认航线插入点 |
-| 礼物清单 | 中文「木质天文望远镜与热可可礼盒」/ 英文 `Wooden Astronomy Telescope & Cocoa Kit` | 未锁定默认任务随语言切换 |
-| 调度寄语 | 中文「抬头寻找天上的金色轨迹。圣诞快乐！」/ 英文原句 | 未锁定默认任务随语言切换 |
-| 雪橇呼号 | `SANTA-01` | 地球上的雪橇标签 |
-| 雷达识别码 | `NORTHSTAR` | HUD 文案字段，当前界面未单独突出展示 |
+| 指挥中心呼号 | 中文「财神除夕指挥中心」/ 英文 `God of Wealth New Year's Eve Command` | 顶栏、页面标题、证书、影片叠字 |
+| 短名 | 中文「财神」/ 英文 `God of Wealth` | 顶栏品牌短名 |
+| 收礼人 | 中文「欧阳」/ 英文 `Ouyang` | 金色信标、优先停靠卡、证书 |
+| 优先城市 | 上海 `SHA` | 金色信标、默认航线插入点 |
+| 礼物清单 | 「老婆的冰激凌和念念的玩偶」 | 中英界面都保留这句中文原文 |
+| 调度寄语 | 「今夜月色真美」 | 中英界面都保留这句中文原文 |
+| 飞行呼号 | 中文「财神-01」/ 英文 `God of Wealth-01` | 地球上的飞行器标签 |
+| 雷达识别码 | 中文「财神」/ 英文 `GOD OF WEALTH` | HUD 文案字段，当前界面未单独突出展示 |
 
 ---
 
@@ -180,7 +180,7 @@ index.html
 1. `index.html` 加载 `src/main.tsx`
 2. 打包 Latin 字体，引入全局样式
 3. `document.title` 取 `content.command.title`
-4. `App` 调用 `readPriority()`：有合法 `#gift=` 则还原任务，否则用默认 Leo / Toronto
+4. `App` 调用 `readPriority()`：有合法 `#gift=` 则还原任务，否则用默认欧阳 / 上海
 5. `GlobeCanvas` 创建 `RadarGlobeEngine`，进入动画循环
 6. 引擎每帧推进雪橇、更新相机、绘制地球与叠加层，并大约每 100ms 回传一次遥测帧
 7. `instruments()` 把飞行帧转成礼物数、马赫、高度、ETA、经纬度
@@ -208,8 +208,8 @@ index.html
 
 - 基础航线是 20 个 `routeCities`
 - 若优先城市已在 20 航点中，只替换该城数据
-- 若优先城市是默认 Toronto，插入 São Paulo 与 Chicago 之间，清单变为 21 站
-- 其他城市按「插入后绕行最短」选插入点
+- 若优先城市不在 20 航点中，按「插入后绕行最短」选插入点；默认上海会因此进入 21 站清单
+- 不再为默认优先站保留 Toronto 的大西洋进近特例
 - 每段航线是抬升的大圆 Catmull-Rom 样条
 - 单段时长约 38–155 秒，随球面夹角变化
 - 抵达城市时返回该城，引擎播放空投动画并触发铃声
@@ -352,15 +352,15 @@ index.html
 | 19 | SAO | São Paulo | -23.5505, -46.6333 |
 | 20 | CHI | Chicago | 41.8781, -87.6298 |
 
-默认优先站 Toronto：`YYZ`，`43.6532, -79.3832`。
+默认优先站上海：`SHA`，`31.2304, 121.4737`。Toronto 仍是可选城市。
 
 ### 5.4 四种机位
 
 | 机位 | 行为 |
 |---|---|
-| Global Orbit | 全球构图；默认 Toronto 时从大西洋一侧看地球 |
-| Sleigh Chase | 镜头跟随雪橇，雪橇放大 |
-| Polar | 看向北极，突出极光与冰盖 |
+| Global Orbit | 全球构图；默认上海时从东亚一侧看地球 |
+| God of Wealth Chase | 镜头跟随飞行器，飞行器放大 |
+| Zenith View | 可见名称改为中天视角；本轮镜头仍看向极地区域，突出极光与冰盖 |
 | Priority Stop | 对准金色优先城市并拉近 |
 
 切换机位约 1.25 秒平滑转向。用户拖拽地球时退回全球轨道。锁定优先站后自动切到 Priority Stop。
@@ -493,13 +493,13 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 | 想改的东西 | 主要文件 | 当前值 / 说明 |
 |---|---|---|
-| 指挥中心名称、短名 | `src/content.ts` → `content.command` | `Northstar Flight Command` / `Northstar` |
-| 页面 `<title>` 与 `lang` | `index.html`、`src/main.tsx` | 标题目前写死英文；运行后 `main.tsx` 会再用 content 覆盖 |
-| 默认收礼人、城市名、礼物、寄语 | `src/content.ts` → `plannerContent.initial` | Leo / Toronto / 望远镜与可可礼盒 |
-| 默认优先城市坐标 | `src/data/worldCities.ts` → `toronto` | `YYZ`，43.6532, -79.3832 |
-| 默认城市在 `cityContent` 中的显示名 | `src/content.ts` → `cityContent.YYZ` | 名称取自 `plannerContent.initial.city` |
-| 雪橇呼号 | `src/content.ts` → `content.stage.sleigh` | `SANTA-01` |
-| 雷达识别码 | `src/content.ts` → `content.hud.identifier` | `NORTHSTAR` |
+| 指挥中心名称、短名 | `src/content.ts` → `content.command` | `God of Wealth New Year's Eve Command` / `God of Wealth` |
+| 页面 `<title>` 与 `lang` | `index.html`、`src/main.tsx` | 默认中文标题；运行后按界面语言覆盖 |
+| 默认收礼人、城市名、礼物、寄语 | `src/content.ts` → `plannerContent.initial` | Ouyang / Shanghai / 中文礼物与寄语原文 |
+| 默认优先城市坐标 | `src/data/worldCities.ts` → `shanghai` | `SHA`，31.2304, 121.4737 |
+| 默认城市在 `cityContent` 中的显示名 | `src/content.ts` → `cityContent.SHA` | Shanghai |
+| 飞行呼号 | `src/content.ts` → `content.stage.sleigh` | `God of Wealth-01` |
+| 雷达识别码 | `src/content.ts` → `content.hud.identifier` | `GOD OF WEALTH` |
 | 页脚署名 | `src/content.ts` → `content.footer` | Template by VibeFather |
 | 品牌图标 | `northstar.svg`，`index.html` favicon | 北极星图形 |
 | 全部按钮、HUD、弹窗、证书、影片叠字 | `src/content.ts` | 当前全英文 |
@@ -512,16 +512,16 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 ### 6.2 改默认城市时要一起动的地方
 
-默认优先站目前绑定 Toronto，相关逻辑不止一处：
+默认优先站目前绑定上海，相关逻辑不止一处：
 
-- `plannerContent.initial.city = 'Toronto'`
-- `worldCities.ts` 导出 `toronto`
-- `flightStore.ts` 的 `defaultPriority` 使用 `toronto`
-- `flightArcs.ts`：Toronto 固定插在 São Paulo 与 Chicago 之间，以保持大西洋进近
-- `radarGlobeEngine.ts`：默认 Toronto 时全球轨道相机看向 `{ lat: 31, lng: -40 }`
-- 规划器自定义城市的纬度/经度占位符也使用 Toronto 坐标
+- `plannerContent.initial.city = 'Shanghai'`
+- `worldCities.ts` 导出 `shanghai`
+- `flightStore.ts` 的 `defaultPriorityFor()` 使用 `shanghai`
+- `flightArcs.ts`：不在 20 航点中的优先城市按最短绕路插入
+- `radarGlobeEngine.ts`：默认上海时全球轨道相机看向 `{ lat: 24, lng: 140 }`
+- 规划器自定义城市的纬度/经度占位符使用上海坐标
 
-如果默认城市改成别的地方，这几处需要一起改，否则信标、航线和初始镜头会对不上。
+如果默认城市再改，这几处需要一起改，否则信标、航线和初始镜头会对不上。
 
 ### 6.3 视觉与体验可调项
 
@@ -663,8 +663,10 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 - 访客切换后写入 `santa.locale`，刷新后沿用
 - `#gift=` 不携带语言
 - 文案按 `zh` / `en` 分册，由 `src/i18n/messages.ts` 读取，缺句回退英文
-- 列表城市的名称、国家、天气随语言切换；节日问候保持原文
-- 未锁定默认礼物和寄语随语言切换；锁定后的用户填写内容保持原文
+- 列表城市的名称、国家、天气随语言切换
+- 中国城市问候：中文「恭喜发财」，英文 `Gong Xi Fa Cai`；其他城市使用当地语言新年问候
+- 未锁定时默认收礼人写法随语言切换，默认礼物和寄语保持中文原文；锁定后的用户填写内容保持原文
+- `--header`、`--gutter`、`--hud` 放在全局，不随界面语言失效；中英切换后顶栏高度保持 50px
 - 中文界面使用本地 Noto Sans SC
 - 页脚署名已移除
 
@@ -676,16 +678,14 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 已核对：
 
-- 全球轨道、雪橇追焦、北极、优先停靠 4 个机位
+- 全球轨道、财神追焦、中天视角、优先停靠 4 个机位
 - 规划器的列表选城与自定义经纬度
 - 证书预览与影片预览
-- Toronto 作为优先站时的 21 航点清单
-- 点击优先站打开 Toronto 详情卡
-- 移动端布局与遥测折叠
-- `#gift=` 还原中文收礼人「乐乐」
-- 默认打开为中文，切换英文后刷新仍为英文
-- 中文规划器、证书导出弹窗、手机顶栏语言切换
-- `#gift=` 打开后界面语言仍由本地偏好决定
+- 上海作为默认优先站时的 21 航点清单
+- 默认打开为中文：财神除夕指挥中心、欧阳、上海、除夕航行
+- 切换英文后指挥名称、收礼人写法、城市名改为英文，礼物寄语仍为中文原文
+- 桌面和约 390px 宽度下，中英切换后顶栏高度保持 50px
+- 旧 `#gift=` 链接仍还原 Leo / Toronto，界面语言仍由本地偏好决定
 - 页脚不再出现 `Template by VibeFather`
 
 ---

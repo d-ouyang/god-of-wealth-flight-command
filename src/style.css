@@ -17,13 +17,13 @@
   --mono: 'JetBrains Mono', monospace;
   --heading: 'Space Grotesk', sans-serif;
   --body: Inter, sans-serif;
+  --gutter: 24px;
+  --hud: 296px;
+  --header: 50px;
 }
 html[lang='zh-CN'] {
   --heading: 'Noto Sans SC', sans-serif;
   --body: 'Noto Sans SC', sans-serif;
-  --gutter: 24px;
-  --hud: 296px;
-  --header: 50px;
 }
 * {
   box-sizing: border-box;

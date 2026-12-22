@@ -1,20 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { toronto } from '../data/worldCities'
+import { shanghai } from '../data/worldCities'
+import { defaultPriorityFor } from '../store/flightStore'
 import { priorityBeaconLabel } from './priorityLabel'
 
 describe('priority beacon label', () => {
-  const priority = {
-    recipient: 'Leo',
-    city: toronto,
-    gift: 'gift',
-    note: 'note',
-  }
-
   it('uses the English beacon wording', () => {
-    expect(priorityBeaconLabel(priority, 'en')).toBe('Toronto · FOR LEO')
+    expect(priorityBeaconLabel(defaultPriorityFor('en'), 'en')).toBe('Shanghai · FOR OUYANG')
   })
 
   it('uses the Chinese beacon wording', () => {
-    expect(priorityBeaconLabel(priority, 'zh')).toBe('多伦多 · 致 LEO')
+    expect(priorityBeaconLabel({ ...defaultPriorityFor('zh'), city: shanghai }, 'zh')).toBe(
+      '上海 · 致 欧阳',
+    )
   })
 })

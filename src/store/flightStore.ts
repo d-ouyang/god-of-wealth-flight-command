@@ -1,4 +1,4 @@
-import { customCity, localizeCity, selectableCities, toronto, type City } from '../data/worldCities'
+import { customCity, localizeCity, selectableCities, shanghai, type City } from '../data/worldCities'
 import type { Locale } from '../i18n/locale'
 import { readLocale } from '../i18n/locale'
 import { getMessages } from '../i18n/messages'
@@ -9,7 +9,7 @@ export function defaultPriorityFor(locale: Locale): Priority {
   const initial = getMessages(locale).plannerContent.initial
   return {
     recipient: initial.recipient,
-    city: localizeCity(toronto, locale),
+    city: localizeCity(shanghai, locale),
     gift: initial.gift,
     note: initial.note,
   }

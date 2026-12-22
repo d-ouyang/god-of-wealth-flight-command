@@ -1,7 +1,8 @@
 import * as T from 'three'
 import { makeRandom, type Point, type Projection, TAU } from './math'
 import type { FlightFrame } from './flightArcs'
-import { content } from '../content'
+import type { Locale } from '../i18n/locale'
+import { getMessages } from '../i18n/messages'
 
 type Piece = { color: string; path: number[][]; z: number; depth: number }
 const pieces: Piece[] = []
@@ -240,13 +241,23 @@ export function drawContrail(
   }
   ctx.restore()
 }
-export function sleighBadge(ctx: CanvasRenderingContext2D, s: SleighPose, w: number) {
+export function sleighBadgeLabel(locale: Locale) {
+  return getMessages(locale).content.stage.sleigh
+}
+
+export function sleighBadge(
+  ctx: CanvasRenderingContext2D,
+  s: SleighPose,
+  w: number,
+  locale: Locale = 'en',
+) {
   if (!s.visible) return
   ctx.save()
   const x = Math.round(s.x),
     y = Math.round(s.y - 38 * s.scale - (w > 540 ? 6 : 9))
-  ctx.font = '600 10px "JetBrains Mono"'
-  const label = content.stage.sleigh
+  ctx.font =
+    locale === 'zh' ? '600 10px "Noto Sans SC", sans-serif' : '600 10px "JetBrains Mono"'
+  const label = sleighBadgeLabel(locale)
   if (w < 620) {
     ctx.translate(x, y)
     ctx.scale(0.83, 0.83)

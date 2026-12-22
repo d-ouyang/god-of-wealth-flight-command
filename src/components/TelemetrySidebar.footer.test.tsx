@@ -27,7 +27,8 @@ describe('telemetry footer', () => {
       </LocaleProvider>,
     )
     expect(screen.queryByText('Template by VibeFather')).not.toBeInTheDocument()
-    expect(screen.getByText('已派送礼物')).toBeInTheDocument()
+    expect(screen.getByText('已派送元宝')).toBeInTheDocument()
+    expect(screen.getByText('金元宝储备')).toBeInTheDocument()
     expect(screen.getByText('Mach')).toBeInTheDocument()
   })
 })

@@ -1,7 +1,7 @@
 import {
   Activity,
   ArrowUpFromLine,
-  Carrot,
+  Coins,
   ChevronDown,
   ChevronRight,
   Clock3,
@@ -100,7 +100,7 @@ export function TelemetrySidebar({
         <div className="reserve">
           <div className="flex justify-between items-center">
             <div className="instrument-label">
-              <Carrot size={15} />
+              <Coins size={15} />
               {h.carrots}
             </div>
             <b>{t.reserve}%</b>

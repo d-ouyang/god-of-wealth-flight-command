@@ -41,6 +41,7 @@ export const routeCities: City[] = [
 ]
 
 export const toronto = city('YYZ', 43.6532, -79.3832)
+export const shanghai = city('SHA', 31.2304, 121.4737)
 
 export const selectableCities: City[] = [
   ...routeCities,
@@ -78,7 +79,7 @@ export const selectableCities: City[] = [
   city('SFO', 37.7749, -122.4194),
   city('SCL', -33.4489, -70.6693),
   city('SEA', 47.6062, -122.3321),
-  city('SHA', 31.2304, 121.4737),
+  shanghai,
   city('STO', 59.3293, 18.0686),
   city('TPE', 25.033, 121.5654),
   city('VIE', 48.2082, 16.3738),

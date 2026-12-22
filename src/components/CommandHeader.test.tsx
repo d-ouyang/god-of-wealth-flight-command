@@ -27,7 +27,7 @@ describe('CommandHeader language switch', () => {
   afterEach(() => cleanup())
   it('shows Chinese brand and language buttons', () => {
     renderHeader('zh')
-    expect(screen.getByLabelText('北极星飞行指挥中心')).toBeInTheDocument()
+    expect(screen.getByLabelText('财神除夕指挥中心')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '中文' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'EN' })).toBeInTheDocument()
     expect(screen.getByText('定制城市')).toBeInTheDocument()
@@ -35,7 +35,7 @@ describe('CommandHeader language switch', () => {
 
   it('shows English brand copy', () => {
     renderHeader('en')
-    expect(screen.getByLabelText('Northstar Flight Command')).toBeInTheDocument()
+    expect(screen.getByLabelText("God of Wealth New Year's Eve Command")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Schedule City' })).toBeInTheDocument()
   })
 

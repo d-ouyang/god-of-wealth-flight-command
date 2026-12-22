@@ -1,7 +1,7 @@
 import { polarCurtain } from './polarCurtain'
 import { OrthographicCamera, Vector3 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { type City, localizeCity, toronto } from '../data/worldCities'
+import { type City, localizeCity, shanghai } from '../data/worldCities'
 import type { Locale } from '../i18n/locale'
 import type { Priority } from '../store/flightStore'
 import { blendDirections, clamp, locationVector, type Projection } from './math'
@@ -10,6 +10,11 @@ import { RadarScene } from './scene'
 import { drawOrbit, starfield } from './starfield'
 import { drawCities, pickBeacon, drawDrop, type Marker } from './beacons'
 import { drawContrail, pose, sleighBadge } from './sleighBuilder'
+
+export function globalOrbitLook(city: City) {
+  if (city.code === shanghai.code) return { lat: 24, lng: 140 }
+  return { lat: clamp(city.lat * 0.75, -62, 62), lng: city.lng + 19 }
+}
 
 export type CameraMode = 0 | 1 | 2 | 3
 export type RadarEvents = {
@@ -83,9 +88,7 @@ export class RadarGlobeEngine {
     this.loop(performance.now())
   }
   private globalPosition() {
-    const c = this.priority.city
-    if (c.code === toronto.code) return locationVector({ lat: 31, lng: -40 })
-    return locationVector({ lat: clamp(c.lat * 0.75, -62, 62), lng: c.lng + 19 })
+    return locationVector(globalOrbitLook(this.priority.city))
   }
   private pinchMove = (e: TouchEvent) => {
     if (e.touches.length !== 2) return
@@ -297,7 +300,7 @@ export class RadarGlobeEngine {
       this.focus ? localizeCity(this.focus, this.locale) : null,
       this.locale,
     )
-    sleighBadge(ctx, s, w)
+    sleighBadge(ctx, s, w, this.locale)
     if (this.recording) this.compose()
   }
   dispose() {
