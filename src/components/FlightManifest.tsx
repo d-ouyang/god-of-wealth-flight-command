@@ -1,0 +1,104 @@
+import { useEffect, useRef } from 'react'
+import { ChevronRight, CircleDot, Gift, ListOrdered, Navigation, Star } from 'lucide-react'
+import { plannerContent } from '../content'
+import type { City } from '../data/worldCities'
+import type { Priority } from '../store/flightStore'
+import { PlannerDialog } from './PlannerDialog'
+
+const copy = plannerContent.manifest
+
+type Props = {
+  priority: Priority
+  onClose: () => void
+  route: City[]
+  nextIndex: number
+  onSelect: (city: City) => void
+}
+
+export function FlightManifest({ priority, onClose, route, nextIndex, onSelect }: Props) {
+  const activeRow = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    activeRow.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
+
+  function select(city: City) {
+    onClose()
+    onSelect(city)
+  }
+
+  return (
+    <PlannerDialog
+      drawer
+      id="np-manifest-title"
+      icon={<ListOrdered size={22} />}
+      onClose={onClose}
+      closeLabel={copy.close}
+      title={copy.title}
+      kicker={copy.kicker}
+    >
+      <div className="np-route-head">
+        <button type="button" className="np-route-gift" onClick={() => select(priority.city)}>
+          <Gift size={19} />
+          <span>
+            <strong>
+              {copy.for} <bdi>{priority.recipient}</bdi> · <bdi>{priority.city.name}</bdi>
+            </strong>
+            <span dir="auto">{priority.gift}</span>
+          </span>
+          <ChevronRight size={17} />
+        </button>
+        <div className="np-split np-route-info">
+          <span>
+            {route.length} {copy.count}
+          </span>
+          <span>
+            <CircleDot size={13} /> {route[nextIndex]?.code} · {copy.active}
+          </span>
+        </div>
+      </div>
+      <ol className="np-log">
+        {route.map((city, index) => {
+          const isPriority = city.code === priority.city.code
+          const active = index === nextIndex
+          const departed = index === (nextIndex + route.length - 1) % route.length
+          return (
+            <li key={city.code + index}>
+              <button
+                type="button"
+                className={'np-row' + (active ? ' np-enroute' : '') + (isPriority ? ' np-gold' : '')}
+                ref={active ? activeRow : undefined}
+                onClick={() => select(city)}
+              >
+                <span className="np-index">{String(index + 1).padStart(2, '0')}</span>
+                <span className="np-stop-icon" aria-hidden="true">
+                  {isPriority ? (
+                    <Star size={15} fill="currentColor" />
+                  ) : active ? (
+                    <Navigation size={15} />
+                  ) : (
+                    <i />
+                  )}
+                </span>
+                <span className="np-label">
+                  <strong dir="auto">{city.name}</strong>
+                  <span>{city.weather}</span>
+                </span>
+                <span className="np-status">
+                  {active
+                    ? copy.active
+                    : isPriority
+                      ? copy.priority
+                      : departed
+                        ? copy.departure
+                        : city.code}
+                </span>
+                <ChevronRight size={14} />
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+      <div className="np-log-end">{copy.summary}</div>
+    </PlannerDialog>
+  )
+}
