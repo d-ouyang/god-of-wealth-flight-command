@@ -1,4 +1,4 @@
-import brand from '../../northstar.svg'
+import brand from '../../gold-ingot.svg'
 
 const zhHans = '恭喜发财'
 

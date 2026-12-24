@@ -79,7 +79,7 @@ npm run preview  # 预览构建结果
 ```
 santa-global-flight-radar-command/
 ├── index.html                      入口页，标题与 favicon
-├── northstar.svg                   北极星品牌图标
+├── gold-ingot.svg                  金元宝品牌图标
 ├── package.json                    依赖与脚本
 ├── vite.config.ts                  base './'、关闭 sourcemap、拆分 three
 ├── tsconfig.json
@@ -105,7 +105,8 @@ santa-global-flight-radar-command/
     │   ├── urbanLights.ts          城市灯火与近似道路
     │   ├── atmosphereShader.ts     地球着色、大气层、极光冠
     │   ├── flightArcs.ts           航线编排、大圆弧、航线绘制
-    │   ├── sleighBuilder.ts        雪橇模型、姿态、尾迹、呼号牌
+    │   ├── sleighBuilder.ts        飞行姿态、尾迹、呼号牌
+    │   ├── flightSprite.ts         财神飞行形象绘制
     │   ├── beacons.ts              城市信标、标签、拾取、空投涟漪
     │   ├── polarCurtain.ts         Canvas 极光帷幕
     │   ├── starfield.ts            星空与轨道刻度环
@@ -150,7 +151,7 @@ index.html
             │    └─ RadarGlobeEngine
             │         ├─ RadarScene          WebGL 地球或 Canvas 降级
             │         ├─ Flight              航线推进
-            │         ├─ beacons / sleigh    2D 叠加层
+            │         ├─ beacons / flight sprite    2D 叠加层
             │         └─ 合成 feed canvas    供影片导出
             ├─ TelemetrySidebar
             │    └─ CrtRadarScope
@@ -170,7 +171,7 @@ index.html
 | 数据层 | `src/data/worldCities.ts` | 城市坐标、航线集合、可选城市、自定义城市工厂 |
 | 状态层 | `src/store/flightStore.ts` | 读写 `#gift=`、默认优先站、复制链接 |
 | 遥测层 | `src/store/telemetry.ts` | 把飞行帧换算成 HUD 读数 |
-| 引擎层 | `src/globe/*` | 地球、航线、雪橇、信标、机位、拾取 |
+| 引擎层 | `src/globe/*` | 地球、航线、财神飞行形象、信标、机位、拾取 |
 | 音频层 | `src/audio/radarAudio.ts` | 合成音效，并提供录音音轨 |
 | 导出层 | `src/exporters/*` | 证书与影片 |
 | 界面层 | `src/components/*` + `App.tsx` | 布局、弹窗、交互编排 |
@@ -182,8 +183,8 @@ index.html
 3. `document.title` 取 `content.command.title`
 4. `App` 调用 `readPriority()`：有合法 `#gift=` 则还原任务，否则用默认欧阳 / 上海
 5. `GlobeCanvas` 创建 `RadarGlobeEngine`，进入动画循环
-6. 引擎每帧推进雪橇、更新相机、绘制地球与叠加层，并大约每 100ms 回传一次遥测帧
-7. `instruments()` 把飞行帧转成礼物数、马赫、高度、ETA、经纬度
+6. 引擎每帧推进财神飞行形象、更新相机、绘制地球与叠加层，并大约每 100ms 回传一次遥测帧
+7. `instruments()` 把飞行帧转成元宝数、马赫、高度、ETA、经纬度
 
 ### 4.3 地球渲染管线
 
@@ -191,7 +192,7 @@ index.html
 
 1. 星空层：程序化星点与地球外轨道刻度环
 2. 地球层：WebGL2 渲染夜地球、大气层、极光冠；无 WebGL2 时改走 Canvas2D 正射投影
-3. HUD 叠加层：极光帷幕、航线、空投涟漪、雪橇、尾迹、城市信标、标签
+3. HUD 叠加层：极光帷幕、航线、空投涟漪、财神飞行形象、尾迹、城市信标、标签
 4. 录像合成层：打开导出时把以上画面合成到 `feed` canvas
 
 关键实现：
@@ -199,8 +200,8 @@ index.html
 - 地球贴图首次生成后缓存，尺寸 4096×2048
 - `geography.json` 含 `land`、`lakes`、`borders`、`settlements`；聚落数组长度 49155，即 16385 组点
 - WebGL `pixelRatio` 上限 `Math.min(window.devicePixelRatio, 1.5)`
-- 雪橇 3D 模型单独渲染到小画布，再贴到主叠加层
-- 无 WebGL2 时雪橇退回 2D 填色绘制
+- 财神飞行形象使用本地透明底图 `src/assets/caishen-flight.png`
+- 无 WebGL2 时地球走 Canvas2D，飞行形象仍绘制同一张图
 
 ### 4.4 飞行与航线
 
@@ -224,7 +225,7 @@ index.html
 | `priority` | 当前优先任务：收礼人、城市、礼物、寄语 |
 | `frame` | 当前飞行帧：位置、下一站、进度、ETA、已耗时 |
 | `speed` | `1` / `3` / `6` |
-| `mode` | 机位 `0` 全球轨道、`1` 雪橇追焦、`2` 北极、`3` 优先停靠 |
+| `mode` | 机位 `0` 全球轨道、`1` 财神追焦、`2` 中天视角、`3` 优先停靠 |
 | `sound` | 音效开关，默认关闭 |
 | `modal` | `planner` / `export` / `manifest` / 空 |
 | `city` | 当前打开的城市详情 |
@@ -269,8 +270,8 @@ index.html
 
 ### 5.1 任务指挥顶栏
 
-- 品牌按钮：北极星图标 + 指挥中心名称，点击回到全球轨道
-- 4 个机位：`Global Orbit` / `Sleigh Chase` / `Polar` / `Priority Stop`
+- 品牌按钮：金元宝图标 + 指挥中心名称，点击回到全球轨道
+- 4 个机位：全球轨道 / 财神追焦 / 中天视角 / 优先停靠
 - 飞行速度：`1x` / `3x` / `6x`
 - 音效开关：默认静音，首次打开才创建 `AudioContext`
 - `Schedule City`：打开优先停靠规划器
@@ -280,7 +281,7 @@ index.html
 
 ### 5.2 3D 夜地球主舞台
 
-打开即进入全球轨道，可见发光夜地球、航线、飞行中的雪橇、金色优先信标。
+打开即进入全球轨道，可见发光夜地球、航线、飞行中的财神、金色优先信标。
 
 地球与空间：
 
@@ -297,17 +298,17 @@ index.html
 - 拖拽旋转，不可平移
 - 滚轮缩放、双指捏合缩放
 - 放大 / 缩小 / 复位到全球轨道
-- 显示雪橇实时经纬度
+- 显示财神飞行形象实时经纬度
 - 操作提示：拖拽旋转、滚轮缩放
-- 左上角：`LIVE`、`Christmas Eve Flight`、任务已耗时 `HH:MM:SS`
+- 左上角：`LIVE`、`除夕航行`、任务已耗时 `HH:MM:SS`
 - HUD 使用任务耗时，不显示真实日历年份或 UTC 日期
 
 城市信标：
 
 - 航线城市为绿色发光点
 - 悬停或聚焦时放大并扩散光环
-- 金色优先停靠站持续脉动，标签形如 `Toronto · FOR LEO`
-- 标签自动避让雪橇和其他城市名
+- 金色优先停靠站持续脉动，默认标签形如「上海 · 致 欧阳」
+- 标签自动避让财神飞行形象和其他城市名
 - 点击信标或标签打开城市详情卡
 - 拾取同时覆盖信标点和标签热区，窄屏热区更大
 
@@ -317,14 +318,13 @@ index.html
 - 普通城市显示当地节日问候
 - 优先城市显示调度寄语，并提供 `Edit stop`
 
-### 5.3 雪橇飞行与派送
+### 5.3 财神飞行与派送
 
-- 程序化迷你雪橇：圣诞老人、两只驯鹿、金色滑橇
-- 鲁道夫红鼻发光
-- 雪橇旁显示 `SANTA-01`
+- 飞行形象是红袍财神，脚下踩着金元宝
+- 飞行形象旁显示「财神-01」或 `God of Wealth-01`
 - 沿抬升大圆航线飞行，带金色星尘尾迹
 - 飞抵城市时出现金色涟漪环和下落小礼物，并播放铃声
-- 默认 20 城闭环；Toronto 作为优先站时插入为第 21 站
+- 默认 20 城闭环；上海作为优先站时按最短绕路插入为第 21 站
 - 锁定新城市后从当前位置改航
 
 默认 20 航点：
@@ -370,11 +370,11 @@ index.html
 桌面约 296px 半透明纵栏，贴右侧，不挡地球中心。
 
 - 标题 `Flight Telemetry` + `ONLINE`
-- Canvas2D CRT 雷达屏：北大西洋岸线、距离圈、N/E/S/W、`500 NM`、扫描光束、空域回波点、中心红色雪橇点，约 40fps
-- `Gifts Delivered`：从 `2,418,920,410` 起持续跳动
-- `Velocity`：约 8.42 Mach，带轻微波动
-- `Altitude`：约 32,480 ft，带轻微波动
-- `Carrot Reserve`：从 94% 起随任务时间缓慢下降
+- Canvas2D CRT 雷达屏：北大西洋岸线、距离圈、N/E/S/W、`500 NM`、扫描光束、空域回波点、中心红色飞行点，约 40fps
+- `已派送元宝`：从 `2,418,920,410` 起持续跳动
+- `速度`：约 8.42 Mach，带轻微波动
+- `高度`：约 32,480 ft，带轻微波动
+- `金元宝储备`：从 94% 起随任务时间缓慢下降
 - `Next Waypoint` + `ETA`，点击可追踪下一站
 - `Priority Stop` 卡：城市 · 收礼人，旁边可复制任务链接
 - `Flight Manifest`：打开航线清单
@@ -409,7 +409,7 @@ index.html
 - 目的城市：60 座列表城市，或自定义城市
 - 自定义：城市名 + 纬度 `[-90, 90]` + 经度 `[-180, 180]`
 - 秘密礼物清单
-- 圣诞老人调度寄语（可选）
+- 财神调度寄语（可选）
 
 点击 `Lock Priority Waypoint` 后：
 
@@ -441,7 +441,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 |---|---|
 | 雷达声呐脉冲 | 约每 4.7 秒一次；点击城市也会响 |
 | VHF 提示音 | 切机位、改速度、开弹窗、导出成功 |
-| 雪橇铃声 | 切到追焦、飞抵城市、开始录像 |
+| 飞行铃声 | 切到追焦、飞抵城市、开始录像 |
 | 优先停靠号角 | 锁定航点 |
 
 音效同时接到 `MediaStreamDestination`。音效开启时，影片可带合成音轨。
@@ -457,7 +457,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 - 内容：指挥中心名、Flight Clearance、收礼人、优先城市、经纬度、礼物、金色印章、Santa Claus 签名
 - 文件名：`North-Pole-Flight-Clearance-{收礼人}.png`
 
-雪橇拦截影片 WebM：
+财神巡航影片 WebM：
 
 - 实时预览地球画面，叠加指挥中心名、LIVE、优先城市与收礼人
 - 录制约 20 秒、60fps、约 6 Mbps
@@ -501,13 +501,13 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 飞行呼号 | `src/content.ts` → `content.stage.sleigh` | `God of Wealth-01` |
 | 雷达识别码 | `src/content.ts` → `content.hud.identifier` | `GOD OF WEALTH` |
 | 页脚署名 | `src/content.ts` → `content.footer` | Template by VibeFather |
-| 品牌图标 | `northstar.svg`，`index.html` favicon | 北极星图形 |
-| 全部按钮、HUD、弹窗、证书、影片叠字 | `src/content.ts` | 当前全英文 |
+| 品牌图标 | `gold-ingot.svg`，`index.html` favicon | 金元宝图形 |
+| 全部按钮、HUD、弹窗、证书、影片叠字 | `src/content.ts`、`src/i18n/zh.ts` | 中英两套文案 |
 | 城市英文名、国家、问候、天气 | `src/content.ts` → `cityContent` | 61 条城市内容 |
 | 航线顺序与坐标 | `src/data/worldCities.ts` → `routeCities` | 20 航点 |
 | 可选城市列表 | `src/data/worldCities.ts` → `selectableCities` | 60 座 |
-| 证书文件名、影片文件名 | `src/content.ts` → `exportContent` | `North-Pole-Flight-Clearance` / `Sleigh-Intercept` |
-| 证书画面文字 | `src/content.ts` → `exportContent.artwork` | Flight Clearance、CLEARED、NORTH POLE 等 |
+| 证书文件名、影片文件名 | `src/content.ts` → `exportContent` | `New-Years-Eve-Certificate` / `God-of-Wealth-Cruise` |
+| 证书画面文字 | `src/content.ts` → `exportContent.artwork` | Flight Clearance、CLEARED、NEW YEAR'S EVE 等 |
 | npm 包名 | `package.json` | `northstar-flight-command` |
 
 ### 6.2 改默认城市时要一起动的地方
@@ -533,7 +533,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 大气与极光 | `src/globe/atmosphereShader.ts`、`polarCurtain.ts` |
 | 航线颜色与虚实 | `src/globe/flightArcs.ts` → `drawRoutes` |
 | 信标大小与金色标签 | `src/globe/beacons.ts` |
-| 雪橇造型 | `src/globe/sleighBuilder.ts` |
+| 财神飞行形象 | `src/assets/caishen-flight.png`、`src/globe/flightSprite.ts` |
 | 雷达屏外观 | `src/components/CrtRadarScope.tsx` |
 | 证书版式 | `src/exporters/certificate.ts` |
 | 影片时长与码率 | `src/exporters/exportRadar.ts`：20 秒、60fps、6 Mbps |
@@ -576,7 +576,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 轨道深空 | `#040A12` | 太空背景、`theme-color` |
 | 战术岩蓝 | `#0B1826` | 遥测卡片、雷达边框、清单抽屉 |
 | 雷达翡翠绿 | `#34F5A4` | CRT 扫描、激活航线、ONLINE |
-| 鲁道夫信标红 | `#F43F5E` | 雪橇应答、LIVE 指示 |
+| 信标红 | `#F43F5E` | 飞行应答、LIVE 指示 |
 | 优先停靠金 | `#FBBF24` | 优先信标、城市灯火、证书印章 |
 | 大气青蓝 | `#60A5FA` / `#93C5FD` | 菲涅尔边缘与极光。`DESIGN.md` 写 `#60A5FA`，提示词正文和 CSS `--blue` 使用 `#93C5FD` |
 | 仪表雪白 | `#EDF6FF` | 读数与城市标签 |
@@ -601,16 +601,17 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 ### 7.4 动效
 
-- 雪橇沿发光大圆航线持续飞行，带星光尾迹
+- 财神沿发光大圆航线持续飞行，带星光尾迹
 - CRT 雷达光束扫掠
 - 飞掠城市时金色脉冲环扩散
 - 锁定优先城市时镜头平滑转向
 
 ### 7.5 图像与图标
 
-- 地球、航线、雪橇、雷达、证书全部程序化生成，无外部场景贴图
+- 地球、航线、雷达、证书程序化生成
+- 财神飞行形象使用本地透明底图
 - 图标使用 `lucide-react`
-- 品牌图形使用本地 `northstar.svg`
+- 品牌图形使用本地 `gold-ingot.svg`
 
 ---
 
@@ -620,7 +621,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 - 静态构建，无后端、无外部 API
 - `vite.config.ts`：`base: './'`，`sourcemap: false`，`three` 独立 chunk
-- HUD 不显示日历年份或真实 UTC 日期，使用任务耗时 / 平安夜航行表述
+- HUD 不显示日历年份或真实 UTC 日期，使用任务耗时 / 除夕航行表述
 - HUD 保持纤细并贴边，不遮挡地球中心
 - 品牌或导航不使用 `<a href="./">` 或 `<a href=".">`
 - 不使用真实品牌名或外部 CDN；字体、图标、音频、着色器打进本地包
@@ -645,8 +646,8 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 提示词五大能力均已落地：
 
 1. 3D 夜地球、大气、极光、城市信标、金色优先站
-2. 雪橇、尾迹、空投涟漪、4 机位
-3. HUD、CRT 雷达、礼物计数、马赫 / 高度 / ETA / 胡萝卜、飞行清单
+2. 财神飞行形象、尾迹、空投涟漪、4 机位
+3. HUD、CRT 雷达、元宝计数、马赫 / 高度 / ETA / 金元宝储备、飞行清单
 4. 定制城市与 `#gift=` 分享
 5. 程序化音效、证书 PNG、20 秒 WebM
 
@@ -698,7 +699,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 2. 改 `src/content.ts` 与 `index.html` 的标题、语言和默认任务
 3. 若默认城市不是 Toronto，同步改 `worldCities.ts`、`flightArcs.ts`、`radarGlobeEngine.ts`
 4. 决定界面语言；若做中文，补中文字体并检查 Canvas 标签与证书排版
-5. 按需要调整航线城市、可选城市、配色、雪橇呼号、证书文案
+5. 按需要调整航线城市、可选城市、配色、飞行呼号、证书文案
 6. 本地跑通：默认打开、规划器锁定、`#gift=` 分享、证书导出、移动端布局
 
 把提示词和设计 MD 定稿后，可以按该文档逐项替换上述写死配置。

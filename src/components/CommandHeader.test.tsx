@@ -31,6 +31,9 @@ describe('CommandHeader language switch', () => {
     expect(screen.getByRole('button', { name: '中文' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'EN' })).toBeInTheDocument()
     expect(screen.getByText('定制城市')).toBeInTheDocument()
+    const brand = screen.getByLabelText('财神除夕指挥中心').querySelector('img')
+    expect(brand?.getAttribute('src') ?? '').toMatch(/caishen|gold-ingot|ingot/)
+    expect(brand?.getAttribute('src') ?? '').not.toMatch(/northstar/)
   })
 
   it('shows English brand copy', () => {

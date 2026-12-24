@@ -1,4 +1,4 @@
-import brand from '../northstar.svg'
+import brand from '../gold-ingot.svg'
 export const content = {
   command: {
     title: "God of Wealth New Year's Eve Command",
