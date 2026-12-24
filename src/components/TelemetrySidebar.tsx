@@ -17,12 +17,15 @@ import { useLocale } from '../i18n/LocaleContext'
 import { localizeCity } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
 import {
-  applyArrival,
-  arrivalYield,
-  initialStats,
   recentDeliveries,
+  type DeliveryRecord,
   type MissionStats,
 } from '../store/missionStats'
+import {
+  getMissionStats,
+  noteArrival,
+  subscribeMissionStats,
+} from '../store/missionStatsStore'
 import { instruments, type Readout } from '../store/telemetry'
 import type { FlightFrame } from '../globe/flightArcs'
 import { CrtRadarScope } from './CrtRadarScope'
@@ -49,23 +52,29 @@ export function TelemetrySidebar({
   share,
 }: HUDProps) {
   const [collapsed, collapse] = useState(false)
-  const [stats, setStats] = useState<MissionStats>(initialStats)
+  const [stats, setStats] = useState<MissionStats>(getMissionStats)
   const [pulse, setPulse] = useState<Pulse | null>(null)
-  const lastArrival = useRef<{ nextIndex: number } | null>(null)
+  const lastDelivery = useRef<DeliveryRecord | null>(null)
   const pulseId = useRef(0)
   const { locale, messages } = useLocale()
   const h = messages.content.hud
   const stage = messages.content.stage
 
+  useEffect(() => subscribeMissionStats(() => setStats(getMissionStats())), [])
+
+  // Engine arrivals are the primary driver; this keeps standalone frames in sync
+  // and is deduplicated inside the shared store by the explicit arrival sequence.
   useEffect(() => {
-    const previous = lastArrival.current
-    lastArrival.current = { nextIndex: frame.nextIndex }
-    if (!previous || previous.nextIndex === frame.nextIndex) return
-    const city = frame.from
-    setStats((current) => applyArrival(current, city, priority.city))
+    if (frame.arrivalSeq > 0) noteArrival(frame.from, frame.arrivalSeq, priority.city)
+  }, [frame.arrivalSeq, frame.from, priority.city])
+
+  useEffect(() => {
+    const latest = stats.deliveries[0] ?? null
+    if (!latest || latest === lastDelivery.current) return
+    lastDelivery.current = latest
     pulseId.current += 1
-    setPulse({ amount: arrivalYield(city, priority.city), id: pulseId.current })
-  }, [frame.nextIndex, frame.from, priority.city])
+    setPulse({ amount: latest.amount, id: pulseId.current })
+  }, [stats])
 
   useEffect(() => {
     if (!pulse) return
@@ -189,6 +198,7 @@ export function TelemetrySidebar({
                 {deliveries.map((record, index) => (
                   <li
                     key={`${record.city.code}-${index}`}
+                    title={record.kind === 'collect' ? h.collectionHint : h.manualDeliverHint}
                     style={{
                       display: 'flex',
                       justifyContent: 'space-between',
@@ -199,7 +209,13 @@ export function TelemetrySidebar({
                     }}
                   >
                     <span dir="auto">{localizeCity(record.city, locale).name}</span>
-                    <span style={{ color: '#ffd166', whiteSpace: 'nowrap' }}>
+                    <span
+                      style={{
+                        color: record.kind === 'collect' ? '#8fe3c2' : '#ffd166',
+                        whiteSpace: 'nowrap',
+                      }}
+                    >
+                      {record.kind === 'collect' ? h.collectMark : h.deliverMark}{' '}
                       +{record.amount.toLocaleString('en-US')}
                     </span>
                   </li>

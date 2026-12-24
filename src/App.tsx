@@ -21,6 +21,7 @@ import {
   type Priority,
 } from './store/flightStore'
 import { instruments } from './store/telemetry'
+import { noteArrival } from './store/missionStatsStore'
 import { Flight, flightRoute } from './globe/flightArcs'
 import { type CameraMode, type RadarGlobeEngine } from './globe/radarGlobeEngine'
 import type { City } from './data/worldCities'
@@ -177,7 +178,15 @@ export function App() {
               reduced={reduced}
               telemetry={telemetry}
               reset={() => view(0)}
-              events={{ telemetry: setFrame, mode: setMode, select, arrived: () => audio.bells() }}
+              events={{
+                telemetry: setFrame,
+                mode: setMode,
+                select,
+                arrived: (event) => {
+                  noteArrival(event.city, event.seq, priority.city)
+                  audio.bells()
+                },
+              }}
             />
             {compact && <CameraRigs view={view} mode={mode} />}
           </section>

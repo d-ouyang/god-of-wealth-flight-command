@@ -58,6 +58,7 @@ export type FlightFrame = {
   from: City
   next: City
   nextIndex: number
+  arrivalSeq: number
   pos: Vector3
   progress: number
   eta: number
@@ -70,6 +71,7 @@ export class Flight {
   index = 0
   progress = 0.445
   elapsed = 0
+  arrivalSeq = 0
   constructor(p: Priority) {
     this.route = flightRoute(p)
     this.arcs = makeArcs(this.route)
@@ -104,6 +106,7 @@ export class Flight {
       this.progress -= 1
       this.arcs[this.index] = makeArc(this.route[this.index], arc.to)
       this.index = (this.index + 1) % this.arcs.length
+      this.arrivalSeq += 1
       return arc.to
     }
   }
@@ -113,6 +116,7 @@ export class Flight {
       from: arc.from,
       next: arc.to,
       nextIndex: (this.index + 1) % this.arcs.length,
+      arrivalSeq: this.arrivalSeq,
       pos: arc.curve.getPoint(this.progress),
       progress: this.progress,
       eta: (1 - this.progress) * arc.duration,

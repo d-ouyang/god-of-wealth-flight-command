@@ -7,7 +7,10 @@ export function pickText(locale: Locale, zh: string, en: string) {
   return en
 }
 
-const chineseCityCodes = new Set(['PEK', 'SHA', 'HKG', 'TPE'])
+const chineseCityCodes = new Set([
+  'PEK', 'SHA', 'HKG', 'TPE',
+  'CAN', 'SZX', 'CTU', 'HGH', 'XIY', 'CKG', 'WUH', 'NKG',
+])
 
 function zhCities() {
   const localized = { ...cityContent } as Record<string, readonly [string, string, string, string]>

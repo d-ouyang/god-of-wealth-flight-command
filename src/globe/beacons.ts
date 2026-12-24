@@ -270,6 +270,21 @@ export function pickBeacon(
   }
   return null
 }
+/** Collection counterpart of drawDrop; the collection change owns its final animation. */
+export function drawCollect(ctx: CanvasRenderingContext2D, point: Point, age: number) {
+  if (age < 0 || age > 3 || point.z < 0) return
+  ctx.save()
+  for (let j = 0; j < 3; j++) {
+    const a = (age - j * 0.3) / 2
+    if (a < 0 || a > 1) continue
+    ctx.globalAlpha = (1 - a) * 0.9
+    ctx.lineWidth = 2
+    ctx.strokeStyle = '#ffd166'
+    round(ctx, point.x, point.y, 4 + 48 * a, false)
+  }
+  ctx.restore()
+}
+
 export function drawDrop(ctx: CanvasRenderingContext2D, point: Point, age: number) {
   if (age < 0 || age > 3 || point.z < 0) return
   ctx.save()

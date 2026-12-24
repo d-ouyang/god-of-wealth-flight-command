@@ -26,7 +26,7 @@ export function GlobeCanvas({ engine, priority, events, reduced, telemetry, rese
         select: (city) => latest.current.select(city),
         mode: (m) => latest.current.mode(m),
         telemetry: (stats) => latest.current.telemetry(stats),
-        arrived: (city) => latest.current.arrived(city),
+        arrived: (event) => latest.current.arrived(event),
       },
       reduced,
       locale,

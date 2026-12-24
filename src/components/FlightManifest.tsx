@@ -72,9 +72,9 @@ export function FlightManifest({ priority, onClose, route, nextIndex, onSelect }
             value={routeState.mode}
             onChange={(e) => setRouteMode(e.target.value as RouteMode)}
           >
-            {messages.content.stage.routeModes.map((label, i) => (
-              <option key={routeModes[i]} value={routeModes[i]}>
-                {label}
+            {routeModes.map((mode, i) => (
+              <option key={mode} value={mode}>
+                {messages.content.stage.routeModes[i]}
               </option>
             ))}
           </select>

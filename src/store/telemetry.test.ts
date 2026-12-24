@@ -1,9 +1,10 @@
 import { createElement } from 'react'
 import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { defaultPriorityFor, type Priority } from './flightStore'
 import { applyArrival, initialStats, reserveCost, arrivalYield } from './missionStats'
+import { resetMissionStats } from './missionStatsStore'
 import { instruments } from './telemetry'
 import { Flight, type FlightFrame } from '../globe/flightArcs'
 import type { City } from '../data/worldCities'
@@ -82,12 +83,17 @@ function renderSidebar(frame: FlightFrame, priority: Priority, locale: Locale = 
 }
 
 describe('live telemetry sidebar', () => {
+  beforeEach(() => {
+    window.localStorage.clear()
+    resetMissionStats()
+  })
+
   afterEach(() => {
     cleanup()
     vi.useRealTimers()
   })
 
-  it('updates gifts, reserve, pulse and recent deliveries when nextIndex advances', () => {
+  it('updates gifts, reserve, pulse and recent deliveries when the arrival sequence advances', () => {
     vi.useFakeTimers()
     const priority = defaultPriorityFor('zh')
     const flight = new Flight(priority)
@@ -99,7 +105,8 @@ describe('live telemetry sidebar', () => {
     expect(screen.queryByText('最近派送')).not.toBeInTheDocument()
 
     const { delivered, after } = advanceToArrival(flight)
-    expect(after.nextIndex).not.toBe(initial.nextIndex)
+    expect(after.arrivalSeq).toBe(1)
+    expect(after.arrivalSeq).not.toBe(initial.arrivalSeq)
     expect(after.from.code).toBe(delivered.code)
     view.rerender(sidebarElement(after, priority, 'zh'))
 

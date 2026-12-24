@@ -15,7 +15,8 @@ import {
 } from './routeMode'
 import { RadarScene } from './scene'
 import { drawOrbit, starfield } from './starfield'
-import { drawCities, pickBeacon, drawDrop, type Marker } from './beacons'
+import { drawCities, pickBeacon, drawCollect, drawDrop, type Marker } from './beacons'
+import { cityBehavior, type CityBehavior } from './cityBehavior'
 import { drawContrail, pose, flightBadge } from './flightBuilder'
 
 export function globalOrbitLook(city: City) {
@@ -28,10 +29,11 @@ export function zenithLook(city: City) {
 }
 
 export type CameraMode = 0 | 1 | 2 | 3
+export type ArrivalEvent = { city: City; seq: number; kind: CityBehavior }
 export type RadarEvents = {
   telemetry: (frame: FlightFrame) => void
   select: (city: City | null) => void
-  arrived: (city: City) => void
+  arrived: (event: ArrivalEvent) => void
   mode: (mode: CameraMode) => void
 }
 export class RadarGlobeEngine {
@@ -62,7 +64,7 @@ export class RadarGlobeEngine {
   private lastStats = 0
   private lastPose = new Vector3()
   private lastR = 0
-  private drop?: { city: City; at: number }
+  private drop?: { city: City; at: number; kind: CityBehavior }
   private clock = 0
   private flight: Flight
   private legProvider: (() => RouteLeg | null) | null = null
@@ -287,8 +289,9 @@ export class RadarGlobeEngine {
     this.clock += dt
     const delivered = this.flight.step(dt * this.speed)
     if (delivered) {
-      this.drop = { city: delivered, at: this.clock }
-      this.events.arrived(delivered)
+      const kind = cityBehavior(delivered)
+      this.drop = { city: delivered, at: this.clock, kind }
+      this.events.arrived({ city: delivered, seq: this.flight.arrivalSeq, kind })
     }
     const frame = this.flight.frame()
     if (now - this.lastStats > 100 || !this.lastStats) {
@@ -310,7 +313,12 @@ export class RadarGlobeEngine {
     ctx.clearRect(0, 0, w, h)
     polarCurtain(ctx, project, t, r / 370)
     drawRoutes(ctx, this.flight.arcs, frame.arc, project, this.priority.city, t, frame.progress)
-    if (this.drop) drawDrop(ctx, project(locationVector(this.drop.city)), this.clock - this.drop.at)
+    if (this.drop) {
+      const point = project(locationVector(this.drop.city))
+      const age = this.clock - this.drop.at
+      if (this.drop.kind === 'collect') drawCollect(ctx, point, age)
+      else drawDrop(ctx, point, age)
+    }
     if (s.visible) {
       drawContrail(ctx, s, frame, project, t)
       this.scene.drawModel(ctx, s, t)

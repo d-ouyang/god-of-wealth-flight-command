@@ -1,7 +1,7 @@
 import { routeCitiesByMode, type City } from '../data/worldCities'
 
 export type RouteMode = keyof typeof routeCitiesByMode
-export const routeModes: RouteMode[] = ['global', 'east-asia', 'express']
+export const routeModes: RouteMode[] = Object.keys(routeCitiesByMode) as RouteMode[]
 
 export type RouteOverride = { city: City; afterCode?: string }
 export type RouteState = { mode: RouteMode; override: RouteOverride | null }
