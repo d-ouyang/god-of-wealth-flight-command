@@ -5,9 +5,10 @@
 - 文档日期：2026-12-24
 - 仓库路径：`/Users/ouyangding/Downloads/santa-global-flight-radar-command`
 - 当前分支：`feat/god-of-wealth-flight`
-- 基线提交：`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`
-- 工作区：包含本轮未提交的实现、测试和文档变更；基线提交未变
-- 本轮 OpenSpec 变更：`chuxi-visual-polish`，完成后归档到 `openspec/changes/archive/2026-12-24-chuxi-visual-polish/`
+- 基线提交：`24e016f...`（上一轮归档提交；前序基线 `c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
+- 工作区：干净；本轮实现、测试、文档和 OpenSpec 归档均已提交
+- 已归档 OpenSpec 变更：`chuxi-visual-polish` → `openspec/changes/archive/2026-12-24-chuxi-visual-polish/`
+- 当前 OpenSpec 状态：无进行中的变更；下一轮范围待用户确认后新建正式变更
 - 远程仓库：无
 - 默认预览：`http://localhost:5173/`
 
@@ -33,7 +34,7 @@ git log -6 --oneline
 npm test
 ```
 
-4. 基线提交上的测试结果为 14 个文件、37 项；本轮完成后的当前工作区为 17 个文件、45 项，全部通过。
+4. 当前基线提交上的测试结果为 17 个文件、45 项，全部通过（前序基线 `c0752e9` 为 14 个文件、37 项）。
 5. 本轮三项任务已完成，见下方「本轮完成记录」。后续新需求按第 6 条建立新的 OpenSpec 变更。
 6. 没有用户明确要求时，不要提交、不要推送、不要改 git config。本项目后续统一按完整 OpenSpec 流程执行：新需求先新建正式变更，完成 proposal / design / specs / tasks，再实施、验收并归档。若用户后来要求提交，再按仓库现有英文提交说明风格来写。
 
@@ -49,7 +50,8 @@ npm test
 - 极光：WebGL 与 Canvas 共享暖金 / 暗红色板，主色为 `#FBBF24`、`#F5C451`、`#C8922A`、`#8C2F39`
 - 测试：17 个文件、45 项全部通过；`npm run build` 通过；`openspec validate --all --strict` 为 5 项全部通过
 - 浏览器：已验证默认中文与欧阳 / 上海、四机位、中天东亚视角、东亚雷达、暖金暗红极光、中英切换、规划器锁定、`#gift=` 还原、证书与影片预览、390px 窄屏、减少动效和 Canvas2D 降级
-- 未执行：提交、推送、Git 配置修改、地球贴图提速、内部标识重命名、音效替换、草稿持久化、后端或真实航班数据
+- 未执行：推送、Git 配置修改、地球贴图提速、内部标识重命名、音效替换、草稿持久化、后端或真实航班数据
+- 下一轮：第 2 节三项任务均已完成，当前 HANDOFF 没有新的待办指标；新需求需先新建 OpenSpec 变更
 
 ---
 
