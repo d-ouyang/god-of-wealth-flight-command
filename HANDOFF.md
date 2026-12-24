@@ -5,7 +5,7 @@
 - 文档日期：2026-12-24
 - 仓库路径：`/Users/ouyangding/Downloads/santa-global-flight-radar-command`
 - 当前分支：`feat/god-of-wealth-flight`
-- 基线提交：`0c88e20...`（前序 `b23d09e`、`00099d9`、`02cee6e`、`527ffb2`、`377265a`、`861d3ac`、`870f286`、`8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
+- 基线提交：`150dfce...`（前序 `235c9e7`、`0c88e20`、`4ede0af`、`b23d09e`、`00099d9`、`02cee6e`、`527ffb2`、`377265a`、`861d3ac`、`870f286`、`8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
 - 工作区：干净；本轮并行迭代的实现、测试、文档与 OpenSpec 归档均已提交
 - 已归档 OpenSpec 变更：
   - `chuxi-visual-polish` → `openspec/changes/archive/2026-12-24-chuxi-visual-polish/`
@@ -20,7 +20,8 @@
   - `china-route-favor` → `openspec/changes/archive/2026-12-24-china-route-favor/`
   - `share-poster-and-film` → `openspec/changes/archive/2026-12-24-share-poster-and-film/`
   - `china-focus-and-collection` → `openspec/changes/archive/2026-12-24-china-focus-and-collection/`
-- 当前 OpenSpec 状态：无进行中的变更；主规格共 14 项（新增 `china-region`；`mission-economy`、`collection-visual`、`festive-audio`、`live-telemetry`、`route-command`、`browser-acceptance` 追加或修订要求）；下一轮范围待用户确认后新建正式变更
+  - `callsign-route-speed-polish` → `openspec/changes/archive/2026-12-25-callsign-route-speed-polish/`
+- 当前 OpenSpec 状态：无进行中的变更；主规格共 15 项（新增 `command-refinements`；`chuxi-mission-theme`、`localized-mission-ui`、`mission-visualization`、`mission-economy`、`browser-acceptance`、`route-command` 修订呼号 / 速度 / 连续航段）；下一轮范围待用户确认后新建正式变更
 - 远程仓库：无
 - 默认预览：`http://localhost:5173/`
 
@@ -47,7 +48,7 @@ git log -6 --oneline
 npm test
 ```
 
-4. 当前工作区测试结果为 39 个文件、176 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过；`openspec validate --all --strict` 为 14 项主规格全部通过。
+4. 当前工作区测试结果为 40 个文件、181 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过；`openspec validate --all --strict` 为 15 项主规格全部通过。
 5. 共享基座、四个并行方向与「中国区域自动追焦 / 中国投放他处搜刮 / 双数值 / 城市扩容」均已完成并归档；详见「本轮完成记录（四）」「（五）」「（六）」。后续新需求按第 6 条建立新的 OpenSpec 变更。
 6. 没有用户明确要求时，不要提交、不要推送、不要改 git config。本项目后续统一按完整 OpenSpec 流程执行：新需求先新建正式变更，完成 proposal / design / specs / tasks，再实施、验收并归档。若用户后来要求提交，再按仓库现有英文提交说明风格来写。
 
@@ -488,3 +489,4 @@ npm run preview
 - 速度档：按钮 `1x / 2x / 3x`，实际倍率 `3 / 6 / 9`；默认 `1x` = 旧 `3x`；`+/-` 快捷键与 `aria-pressed` 基于 `[3,6,9]`
 - 验证：40 测试文件 / 181 项全部通过；`npm run build`；`npm run test:e2e` 5 场景（含桌面侧栏底部不出视口、速度按钮 `1x/2x/3x`、`3x` 下自动追焦）；`openspec validate --all --strict` 归档前 21 项通过
 - 浏览器核对：呼号牌显示「财神爷」、飞行器明显缩小、侧栏完整显示到底部「飞行清单」、速度按钮与自动追焦正常、无脚本错误
+- 归档提交：`150dfce` — `Archive the callsign, route block, layout and speed polish`
