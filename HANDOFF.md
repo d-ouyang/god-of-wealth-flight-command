@@ -5,8 +5,8 @@
 - 文档日期：2026-12-24
 - 仓库路径：`/Users/ouyangding/Downloads/santa-global-flight-radar-command`
 - 当前分支：`feat/god-of-wealth-flight`
-- 基线提交：`870f286...`（前序 `8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
-- 工作区：包含本轮并行迭代后的未提交实现、测试、文档与 OpenSpec 归档
+- 基线提交：`861d3ac...`（前序 `870f286`、`8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
+- 工作区：干净；本轮并行迭代的实现、测试、文档与 OpenSpec 归档均已提交
 - 已归档 OpenSpec 变更：
   - `chuxi-visual-polish` → `openspec/changes/archive/2026-12-24-chuxi-visual-polish/`
   - `nye-acceptance-audio-and-cleanup` → `openspec/changes/archive/2026-12-24-nye-acceptance-audio-and-cleanup/`
