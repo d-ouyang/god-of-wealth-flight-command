@@ -5,7 +5,7 @@
 - 文档日期：2026-12-24
 - 仓库路径：`/Users/ouyangding/Downloads/santa-global-flight-radar-command`
 - 当前分支：`feat/god-of-wealth-flight`
-- 基线提交：`527ffb2...`（前序 `377265a`、`861d3ac`、`870f286`、`8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
+- 基线提交：`b23d09e...`（前序 `00099d9`、`02cee6e`、`527ffb2`、`377265a`、`861d3ac`、`870f286`、`8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
 - 工作区：干净；本轮并行迭代的实现、测试、文档与 OpenSpec 归档均已提交
 - 已归档 OpenSpec 变更：
   - `chuxi-visual-polish` → `openspec/changes/archive/2026-12-24-chuxi-visual-polish/`
@@ -121,6 +121,7 @@ npm test
 - 主规格维护：归档按 OpenSpec 提示忽略 delta Purpose，故协调者手工把 `route-command` 主规格的 `## Purpose` 与 requirement 标题中残留的「三种模式」同步为「四种模式（含中国眷顾线）」；主规格最终 13 项
 - 统一复验：36 个测试文件、158 项全部通过；`npm run build`、`npm run test:e2e`（5 个场景）、`openspec validate --all --strict`（归档后 13 项）全部通过
 - 浏览器统一核对：默认中文与 `2,418,920,410` / `94%`；「添元宝」94 → 99；「立即投放」使计数增长并写入 `god-of-wealth.mission-stats`；飞行清单 4 模式（含「中国眷顾线」）与 32 航点；快捷键 `E` 打开导出；三页签含「分享海报」且画稿 1080×1920、复制按钮存在；无脚本错误与 React key 警告
+- 归档提交：`b23d09e` — `Archive the four parallel mission interaction and export changes`
 - 全部 11 个已归档变更与 13 项主规格均为当前状态；未推送、未改 Git 配置
 - 未执行：推送、Git 配置修改、草稿持久化、后端或真实航班数据
 
