@@ -1490,3 +1490,85 @@ svg {
     scroll-behavior: auto !important;
   }
 }
+
+/* Radar interactive controls: scoped to the radar screen only. */
+.radar-controls-root {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
+.radar-canvas-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.radar-controls {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 3px 4px 4px;
+  background: rgba(2, 18, 15, 0.9);
+  border-top: 1px solid #1c5242;
+}
+.radar-controls-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+}
+.radar-controls button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 17px;
+  padding: 0 3px;
+  border: 1px solid rgba(70, 239, 167, 0.2);
+  border-radius: 3px;
+  background: rgba(8, 40, 32, 0.72);
+  color: #8fdcba;
+  font: 500 9px/1 var(--mono);
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.radar-controls button:hover {
+  color: #d6ffec;
+  border-color: rgba(87, 245, 177, 0.55);
+  background: rgba(16, 66, 52, 0.85);
+}
+.radar-controls button[aria-pressed='true'] {
+  color: #032219;
+  background: #57efae;
+  border-color: #8affcc;
+  box-shadow: 0 0 8px rgba(87, 245, 177, 0.28);
+}
+@media (max-height: 731px) and (min-width: 801px) {
+  .radar-controls {
+    gap: 1px;
+    padding: 2px 3px 3px;
+  }
+  .radar-controls button {
+    height: 14px;
+    padding: 0 2px;
+    font-size: 8px;
+  }
+}
+@media (max-width: 800px) {
+  .radar-controls {
+    gap: 1px;
+    padding: 2px 2px 3px;
+  }
+  .radar-controls button {
+    height: 14px;
+    padding: 0 1px;
+    font-size: 7.5px;
+    letter-spacing: -0.05em;
+    border-radius: 2px;
+  }
+}
+@media (max-width: 374px) {
+  .radar-controls button {
+    font-size: 7px;
+  }
+}

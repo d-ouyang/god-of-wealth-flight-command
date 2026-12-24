@@ -12,11 +12,18 @@ import {
   Star,
   Link2,
 } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useLocale } from '../i18n/LocaleContext'
 import { localizeCity } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
-import type { Readout } from '../store/telemetry'
+import {
+  applyArrival,
+  arrivalYield,
+  initialStats,
+  recentDeliveries,
+  type MissionStats,
+} from '../store/missionStats'
+import { instruments, type Readout } from '../store/telemetry'
 import type { FlightFrame } from '../globe/flightArcs'
 import { CrtRadarScope } from './CrtRadarScope'
 type HUDProps = {
@@ -30,9 +37,10 @@ type HUDProps = {
   share: () => void
 }
 
+type Pulse = { amount: number; id: number }
+
 export function TelemetrySidebar({
   priority,
-  telemetry: t,
   frame,
   reduced,
   onPriority,
@@ -41,9 +49,32 @@ export function TelemetrySidebar({
   share,
 }: HUDProps) {
   const [collapsed, collapse] = useState(false)
+  const [stats, setStats] = useState<MissionStats>(initialStats)
+  const [pulse, setPulse] = useState<Pulse | null>(null)
+  const lastArrival = useRef<{ nextIndex: number } | null>(null)
+  const pulseId = useRef(0)
   const { locale, messages } = useLocale()
   const h = messages.content.hud
   const stage = messages.content.stage
+
+  useEffect(() => {
+    const previous = lastArrival.current
+    lastArrival.current = { nextIndex: frame.nextIndex }
+    if (!previous || previous.nextIndex === frame.nextIndex) return
+    const city = frame.from
+    setStats((current) => applyArrival(current, city, priority.city))
+    pulseId.current += 1
+    setPulse({ amount: arrivalYield(city, priority.city), id: pulseId.current })
+  }, [frame.nextIndex, frame.from, priority.city])
+
+  useEffect(() => {
+    if (!pulse) return
+    const timeout = window.setTimeout(() => setPulse(null), 2600)
+    return () => window.clearTimeout(timeout)
+  }, [pulse])
+
+  const t = instruments(frame, stats)
+  const deliveries = recentDeliveries(stats)
   const nextCity = localizeCity(frame.next, locale)
   const priorityCity = localizeCity(priority.city, locale)
   return (
@@ -75,7 +106,23 @@ export function TelemetrySidebar({
             <Gift size={15} />
             {h.gifts}
           </div>
-          <strong>{t.gifts}</strong>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+            <strong>{t.gifts}</strong>
+            {pulse && (
+              <span
+                data-testid="delivery-pulse"
+                aria-live="polite"
+                style={{
+                  color: '#ffd166',
+                  font: '600 12px/1.15 var(--mono)',
+                  whiteSpace: 'nowrap',
+                  marginTop: 8,
+                }}
+              >
+                +{pulse.amount.toLocaleString('en-US')}
+              </span>
+            )}
+          </div>
         </div>
         <div className="readouts">
           <div>
@@ -115,6 +162,51 @@ export function TelemetrySidebar({
           >
             <div style={{ width: t.reserve + '%' }} />
           </div>
+          {deliveries.length > 0 && (
+            <section
+              className="recent-deliveries"
+              aria-label={h.recentDeliveries}
+              data-testid="recent-deliveries"
+              style={{
+                marginTop: 14,
+                paddingTop: 12,
+                borderTop: '1px solid var(--line)',
+              }}
+            >
+              <div className="instrument-label">
+                <List size={13} />
+                {h.recentDeliveries}
+              </div>
+              <ul
+                style={{
+                  listStyle: 'none',
+                  margin: '8px 0 0',
+                  padding: 0,
+                  display: 'grid',
+                  gap: 5,
+                }}
+              >
+                {deliveries.map((record, index) => (
+                  <li
+                    key={`${record.city.code}-${index}`}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 8,
+                      font: '500 11px/1.4 var(--mono)',
+                      color: '#cfe0ef',
+                    }}
+                  >
+                    <span dir="auto">{localizeCity(record.city, locale).name}</span>
+                    <span style={{ color: '#ffd166', whiteSpace: 'nowrap' }}>
+                      +{record.amount.toLocaleString('en-US')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
         </div>
       </div>
       <button className="panel next-card" title={h.track} onClick={onNext}>

@@ -1,8 +1,10 @@
-import { CloudSun, Crosshair, MapPin, Pencil, Star, X } from 'lucide-react'
+import { useSyncExternalStore } from 'react'
+import { CloudSun, Crosshair, MapPin, Navigation, Pencil, Star, X } from 'lucide-react'
 import { localizeCity, type City } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
 import { formatCoords } from '../store/telemetry'
 import { useLocale } from '../i18n/LocaleContext'
+import { getRouteModeState, sameCity, setNextStop, subscribeRouteMode } from '../globe/routeMode'
 export function CityInfo({
   city,
   priority,
@@ -16,6 +18,8 @@ export function CityInfo({
 }) {
   const { locale, messages } = useLocale()
   const c = messages.content.stage
+  const routeState = useSyncExternalStore(subscribeRouteMode, getRouteModeState)
+  const isNextStop = !!routeState.override && sameCity(routeState.override.city, city)
   const shown = localizeCity(city, locale)
   const gold = city.code === priority.city.code && city.lat === priority.city.lat && city.lng === priority.city.lng
   return (
@@ -44,6 +48,14 @@ export function CityInfo({
           {c.edit}
         </button>
       )}
+      <button
+        className="info-edit"
+        aria-pressed={isNextStop}
+        onClick={() => setNextStop(city)}
+      >
+        <Navigation size={13} />
+        {c.setNextStop}
+      </button>
     </section>
   )
 }

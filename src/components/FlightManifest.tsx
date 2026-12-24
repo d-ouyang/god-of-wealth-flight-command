@@ -1,8 +1,16 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { ChevronRight, CircleDot, Gift, ListOrdered, Navigation, Star } from 'lucide-react'
 import { useLocale } from '../i18n/LocaleContext'
 import { localizeCity, type City } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
+import { flightRoute } from '../globe/flightArcs'
+import {
+  getRouteModeState,
+  routeModes,
+  setRouteMode,
+  subscribeRouteMode,
+  type RouteMode,
+} from '../globe/routeMode'
 import { PlannerDialog } from './PlannerDialog'
 
 type Props = {
@@ -16,6 +24,8 @@ type Props = {
 export function FlightManifest({ priority, onClose, route, nextIndex, onSelect }: Props) {
   const { locale, messages } = useLocale()
   const copy = messages.plannerContent.manifest
+  const routeState = useSyncExternalStore(subscribeRouteMode, getRouteModeState)
+  const shownRoute = routeState.mode === 'global' && !routeState.override ? route : flightRoute(priority)
   const shownPriority = { ...priority, city: localizeCity(priority.city, locale) }
   const activeRow = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -50,19 +60,32 @@ export function FlightManifest({ priority, onClose, route, nextIndex, onSelect }
         </button>
         <div className="np-split np-route-info">
           <span>
-            {route.length} {copy.count}
+            {shownRoute.length} {copy.count}
           </span>
           <span>
-            <CircleDot size={13} /> {route[nextIndex]?.code} · {copy.active}
+            <CircleDot size={13} /> {shownRoute[nextIndex]?.code} · {copy.active}
           </span>
         </div>
+        <label className="np-field" style={{ marginTop: 12 }}>
+          <span>{messages.content.command.routeMode}</span>
+          <select
+            value={routeState.mode}
+            onChange={(e) => setRouteMode(e.target.value as RouteMode)}
+          >
+            {messages.content.stage.routeModes.map((label, i) => (
+              <option key={routeModes[i]} value={routeModes[i]}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
       <ol className="np-log">
-        {route.map((city, index) => {
+        {shownRoute.map((city, index) => {
           const shown = localizeCity(city, locale)
           const isPriority = city.code === priority.city.code
           const active = index === nextIndex
-          const departed = index === (nextIndex + route.length - 1) % route.length
+          const departed = index === (nextIndex + shownRoute.length - 1) % shownRoute.length
           return (
             <li key={city.code + index}>
               <button

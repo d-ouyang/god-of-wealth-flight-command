@@ -17,34 +17,73 @@ function city(code: keyof typeof cityContent, lat: number, lng: number): City {
   return { code, name, country, lat, lng, greeting, weather }
 }
 
-export const routeCities: City[] = [
-  city('NYC', 40.7128, -74.006),
-  city('LON', 51.5074, -0.1278),
-  city('REK', 64.1466, -21.9426),
-  city('OSL', 59.9139, 10.7522),
-  city('PAR', 48.8566, 2.3522),
-  city('CAI', 30.0444, 31.2357),
-  city('CPT', -33.9249, 18.4241),
-  city('DXB', 25.2048, 55.2708),
-  city('BOM', 19.076, 72.8777),
-  city('SIN', 1.3521, 103.8198),
-  city('SYD', -33.8688, 151.2093),
-  city('SEL', 37.5665, 126.978),
-  city('TYO', 35.6762, 139.6503),
-  city('ANC', 61.2181, -149.9003),
-  city('YVR', 49.2827, -123.1207),
-  city('LAX', 34.0522, -118.2437),
-  city('MEX', 19.4326, -99.1332),
-  city('BUE', -34.6037, -58.3816),
-  city('SAO', -23.5505, -46.6333),
-  city('CHI', 41.8781, -87.6298),
-]
+const coordinates: Partial<Record<keyof typeof cityContent, readonly [number, number]>> = {
+  NYC: [40.7128, -74.006],
+  LON: [51.5074, -0.1278],
+  REK: [64.1466, -21.9426],
+  OSL: [59.9139, 10.7522],
+  PAR: [48.8566, 2.3522],
+  IST: [41.0082, 28.9784],
+  CAI: [30.0444, 31.2357],
+  CPT: [-33.9249, 18.4241],
+  DXB: [25.2048, 55.2708],
+  BOM: [19.076, 72.8777],
+  DEL: [28.6139, 77.209],
+  BKK: [13.7563, 100.5018],
+  SIN: [1.3521, 103.8198],
+  SYD: [-33.8688, 151.2093],
+  TPE: [25.033, 121.5654],
+  HKG: [22.3193, 114.1694],
+  SHA: [31.2304, 121.4737],
+  PEK: [39.9042, 116.4074],
+  SEL: [37.5665, 126.978],
+  TYO: [35.6762, 139.6503],
+  ANC: [61.2181, -149.9003],
+  YVR: [49.2827, -123.1207],
+  LAX: [34.0522, -118.2437],
+  MEX: [19.4326, -99.1332],
+  BUE: [-34.6037, -58.3816],
+  SAO: [-23.5505, -46.6333],
+  CHI: [41.8781, -87.6298],
+  MNL: [14.5995, 120.9842],
+  JKT: [-6.2088, 106.8456],
+  MEL: [-37.8136, 144.9631],
+}
+
+function routeCity(code: keyof typeof cityContent): City {
+  const coords = coordinates[code]
+  if (!coords) throw new Error(`Missing coordinates for ${code}`)
+  return city(code, coords[0], coords[1])
+}
+
+function buildRoute(codes: (keyof typeof cityContent)[]): City[] {
+  return codes.map(routeCity)
+}
+
+export const routeCities: City[] = buildRoute([
+  'NYC', 'LON', 'REK', 'OSL', 'PAR', 'IST', 'CAI', 'CPT', 'DXB',
+  'BOM', 'DEL', 'BKK', 'SIN', 'SYD', 'TPE', 'HKG', 'SHA', 'PEK',
+  'SEL', 'TYO', 'ANC', 'YVR', 'LAX', 'MEX', 'BUE', 'SAO', 'CHI',
+])
+
+export const eastAsiaCities: City[] = buildRoute([
+  'SHA', 'PEK', 'SEL', 'TYO', 'TPE', 'HKG', 'MNL', 'BKK', 'SIN', 'JKT', 'SYD', 'MEL',
+])
+
+export const expressCities: City[] = buildRoute([
+  'NYC', 'LON', 'PAR', 'CAI', 'DXB', 'BOM', 'SIN', 'SHA', 'TYO', 'SYD', 'LAX', 'SAO',
+])
+
+export const routeCitiesByMode = {
+  global: routeCities,
+  'east-asia': eastAsiaCities,
+  express: expressCities,
+}
 
 export const toronto = city('YYZ', 43.6532, -79.3832)
 export const shanghai = city('SHA', 31.2304, 121.4737)
 
-export const selectableCities: City[] = [
-  ...routeCities,
+const extraSelectableCities: City[] = [
   toronto,
   city('AMS', 52.3676, 4.9041),
   city('AKL', -36.8509, 174.7645),
@@ -86,6 +125,10 @@ export const selectableCities: City[] = [
   city('WAW', 52.2297, 21.0122),
   city('WAS', 38.9072, -77.0369),
   city('ZRH', 47.3769, 8.5417),
+]
+
+export const selectableCities: City[] = [
+  ...new Map([...routeCities, ...extraSelectableCities].map((c) => [c.code, c])).values(),
 ].sort((a, b) => a.name.localeCompare(b.name, 'en'))
 
 export function customCity(name: string, lat: number, lng: number, locale: Locale = 'en'): City {

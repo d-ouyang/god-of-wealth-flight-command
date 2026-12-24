@@ -73,7 +73,7 @@ npm run build    # 生产构建到 dist/
 npm run preview  # 预览构建结果
 ```
 
-仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 21 个测试文件、60 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
+仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 25 个测试文件、94 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
 
 ---
 
@@ -99,7 +99,7 @@ santa-global-flight-radar-command/
     ├── content.ts                  全部界面文案、默认任务、城市问候与天气
     ├── style.css                   主布局、HUD、响应式
     ├── data/
-    │   └── worldCities.ts          20 航点、60 可选城市、自定义城市
+    │   └── worldCities.ts          默认 27 航点、三套路线模式、60 可选城市
     ├── globe/
     │   ├── radarGlobeEngine.ts     地球引擎：循环、机位、拾取、缩放、录像合成
     │   ├── scene.ts                WebGL2 场景 / Canvas2D 降级
@@ -116,7 +116,7 @@ santa-global-flight-radar-command/
     │   ├── canvasFallback.ts       无 WebGL2 时的正射投影地球
     │   └── math.ts                 经纬度、投影、插值、随机数
     ├── audio/
-    │   └── radarAudio.ts           声呐、提示音、号角、铃声、录音音轨
+    │   └── radarAudio.ts           除夕锣鼓 / 鞭炮播放器与录音音轨
     ├── store/
     │   ├── flightStore.ts          默认任务、#gift= 编解码、复制链接
     │   └── telemetry.ts            礼物数、马赫、高度、ETA、经纬度格式化
@@ -211,8 +211,8 @@ index.html
 `Flight` 负责闭环航线：
 
 - 基础航线是 20 个 `routeCities`
-- 若优先城市已在 20 航点中，只替换该城数据
-- 若优先城市不在 20 航点中，按「插入后绕行最短」选插入点；默认上海会因此进入 21 站清单
+- 默认路线按 `routeMode.ts` 的模式选择：全球巡游 27 城、东亚除夕线 12 城、精简 12 城；也可在 `CityInfo` 中「设为下一站」插入临时锚点
+- 若优先城市已在当前路线中，只替换该城数据；否则按「插入后绕行最短」选插入点
 - 不再为默认优先站保留 Toronto 的大西洋进近特例
 - 每段航线是抬升的大圆 Catmull-Rom 样条
 - 单段时长约 38–155 秒，随球面夹角变化
@@ -327,10 +327,10 @@ index.html
 - 飞行形象旁显示「财神-01」或 `God of Wealth-01`
 - 沿抬升大圆航线飞行，带金色星尘尾迹
 - 飞抵城市时出现金色涟漪环和下落小礼物，并播放铃声
-- 默认 20 城闭环；上海作为优先站时按最短绕路插入为第 21 站
-- 锁定新城市后从当前位置改航
+- 默认 27 城闭环（全球巡游模式），东亚段加密；三种航线模式可在飞行清单切换
+- 锁定新城市或「设为下一站」后从当前位置改航
 
-默认 20 航点：
+默认 27 航点（原 20 城基础）：
 
 | 顺序 | 代码 | 城市 | 坐标 |
 |---|---|---|---|
@@ -373,7 +373,7 @@ index.html
 桌面约 296px 半透明纵栏，贴右侧，不挡地球中心。
 
 - 标题 `Flight Telemetry` + `ONLINE`
-- Canvas2D CRT 雷达屏：东亚岸线、距离圈、中英方位、`500 NM`、扫描光束、空域回波点、中心红色飞行点，约 40fps
+- Canvas2D CRT 雷达屏：默认东亚岸线，可切换距离档 `500 / 1000 / 2000 NM` 与扇区 `东亚 / 北大西洋 / 全球`；保留距离圈、中英方位、扫描光束、空域回波点与约 40fps
 - `已派送元宝`：从 `2,418,920,410` 起持续跳动
 - `速度`：约 8.42 Mach，带轻微波动
 - `高度`：约 32,480 ft，带轻微波动
@@ -507,7 +507,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 品牌图标 | `gold-ingot.svg`，`index.html` favicon | 金元宝图形 |
 | 全部按钮、HUD、弹窗、证书、影片叠字 | `src/content.ts`、`src/i18n/zh.ts` | 中英两套文案 |
 | 城市英文名、国家、问候、天气 | `src/content.ts` → `cityContent` | 61 条城市内容 |
-| 航线顺序与坐标 | `src/data/worldCities.ts` → `routeCities` | 20 航点 |
+| 航线顺序与坐标 | `src/data/worldCities.ts` → `routeCities` / `routeCitiesByMode`、`src/globe/routeMode.ts` | 默认 27 航点，三模式 + 下一站覆盖 |
 | 可选城市列表 | `src/data/worldCities.ts` → `selectableCities` | 60 座 |
 | 证书文件名、影片文件名 | `src/content.ts` → `exportContent` | `New-Years-Eve-Certificate` / `God-of-Wealth-Cruise` |
 | 证书画面文字 | `src/content.ts` → `exportContent.artwork` | Flight Clearance、CLEARED、NEW YEAR'S EVE 等 |

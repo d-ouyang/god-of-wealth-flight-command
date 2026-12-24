@@ -6,6 +6,13 @@ import type { Locale } from '../i18n/locale'
 import type { Priority } from '../store/flightStore'
 import { blendDirections, clamp, locationVector, type Projection } from './math'
 import { Flight, type FlightFrame, drawRoutes } from './flightArcs'
+import {
+  clearRouteLegProvider,
+  sameCity,
+  setRouteLegProvider,
+  subscribeRouteMode,
+  type RouteLeg,
+} from './routeMode'
 import { RadarScene } from './scene'
 import { drawOrbit, starfield } from './starfield'
 import { drawCities, pickBeacon, drawDrop, type Marker } from './beacons'
@@ -58,6 +65,8 @@ export class RadarGlobeEngine {
   private drop?: { city: City; at: number }
   private clock = 0
   private flight: Flight
+  private legProvider: (() => RouteLeg | null) | null = null
+  private unsubscribeRoute: () => void
   private pinching?: number
   speed = 1
   constructor(
@@ -68,6 +77,13 @@ export class RadarGlobeEngine {
     public locale: Locale = 'zh',
   ) {
     this.flight = new Flight(priority)
+    const provider = () => {
+      const frame = this.flight.frame()
+      return { from: frame.from, next: frame.next }
+    }
+    this.legProvider = provider
+    setRouteLegProvider(provider)
+    this.unsubscribeRoute = subscribeRouteMode(() => this.rebuildRoute())
     this.host.append(this.stars, this.space, this.hud)
     this.hud.className = 'interaction'
     this.camera.position.copy(this.globalPosition()).multiplyScalar(4)
@@ -174,6 +190,17 @@ export class RadarGlobeEngine {
     if (reroute) this.flight.reroute(p)
     else this.flight = new Flight(p)
     this.setView(3)
+  }
+  private rebuildRoute() {
+    const frame = this.flight.frame()
+    const next = new Flight(this.priority)
+    const index = next.route.findIndex((c) => sameCity(c, frame.next))
+    if (index >= 0) {
+      next.index = (index + next.route.length - 1) % next.route.length
+      next.progress = frame.progress
+      next.elapsed = this.flight.elapsed
+    }
+    this.flight = next
   }
   setView(mode: CameraMode, city?: City) {
     this.mode = mode
@@ -309,6 +336,11 @@ export class RadarGlobeEngine {
   }
   dispose() {
     cancelAnimationFrame(this.animation)
+    this.unsubscribeRoute()
+    if (this.legProvider) {
+      clearRouteLegProvider(this.legProvider)
+      this.legProvider = null
+    }
     this.observer.disconnect()
     this.controls.dispose()
     this.scene.dispose()

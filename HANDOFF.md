@@ -5,11 +5,15 @@
 - 文档日期：2026-12-24
 - 仓库路径：`/Users/ouyangding/Downloads/santa-global-flight-radar-command`
 - 当前分支：`feat/god-of-wealth-flight`
-- 基线提交：`8c5b2f8...`（前序 `e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
-- 工作区：干净；本轮实现、测试、文档和 OpenSpec 归档均已提交
+- 基线提交：`870f286...`（前序 `8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
+- 工作区：包含本轮并行迭代后的未提交实现、测试、文档与 OpenSpec 归档
 - 已归档 OpenSpec 变更：
   - `chuxi-visual-polish` → `openspec/changes/archive/2026-12-24-chuxi-visual-polish/`
   - `nye-acceptance-audio-and-cleanup` → `openspec/changes/archive/2026-12-24-nye-acceptance-audio-and-cleanup/`
+  - `aurora-live-motion` → `openspec/changes/archive/2026-12-24-aurora-live-motion/`
+  - `live-mission-telemetry` → `openspec/changes/archive/2026-12-24-live-mission-telemetry/`
+  - `radar-interactive-controls` → `openspec/changes/archive/2026-12-24-radar-interactive-controls/`
+  - `route-expansion-and-commands` → `openspec/changes/archive/2026-12-24-route-expansion-and-commands/`
 - 当前 OpenSpec 状态：无进行中的变更；下一轮范围待用户确认后新建正式变更
 - 远程仓库：无
 - 默认预览：`http://localhost:5173/`
@@ -36,8 +40,8 @@ git log -6 --oneline
 npm test
 ```
 
-4. 当前工作区测试结果为 21 个文件、60 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过（基线 `e36583e` 为 17 个文件、45 项）。
-5. 前一轮三项任务已完成；本轮四项迭代见下方「本轮完成记录（二）」。后续新需求按第 6 条建立新的 OpenSpec 变更。
+4. 当前工作区测试结果为 25 个文件、94 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过（基线 `870f286` 为 21 个文件、60 项）。
+5. 前两轮任务已完成；本轮四项并行迭代见下方「本轮完成记录（三）」。后续新需求按第 6 条建立新的 OpenSpec 变更。
 6. 没有用户明确要求时，不要提交、不要推送、不要改 git config。本项目后续统一按完整 OpenSpec 流程执行：新需求先新建正式变更，完成 proposal / design / specs / tasks，再实施、验收并归档。若用户后来要求提交，再按仓库现有英文提交说明风格来写。
 
 `ARCHITECTURE.md`、`README.md`、`DESIGN.md`、`GLOSSARY.md` 已校正为当前财神除夕现状；`prompt.md` 保留历史原文，不代表当前产品目标。实现时以源码、主规格和本文件为准。
@@ -64,6 +68,17 @@ npm test
 - 内部标识：`sleighBuilder.ts` → `flightBuilder.ts`，`SleighPose` → `FlightPose`，`sleighBadge` → `flightBadge`，`stage.sleigh` → `stage.callsign`，`hud.carrots` → `hud.ingotReserve`，包名 → `god-of-wealth-flight-command`
 - 测试：21 个文件、60 项全部通过；`npm run build` 与 `npm run test:e2e`（5 个场景）通过；`openspec validate --all --strict` 为 7 项全部通过
 - 主规格：新增 `browser-acceptance` 与 `festive-audio`，`mission-visualization` 增加 2 项小屏与证书排版要求
+
+## 本轮完成记录（三）（2026-12-24）
+
+- 执行方式：拆成 4 个互不重叠的并行子 Agent 变更，每个子 Agent 严格遵守 OpenSpec 规划与实施阶段；协调者串行归档并统一验收
+- `aurora-live-motion`：新增 `src/globe/renderCache.ts`，`RadarScene.render()` 缓存键加入量化时间，修复镜头静止时 WebGL 极光冻结；减少动效仍为静止帧
+- `live-mission-telemetry`：新增 `src/store/missionStats.ts`，遥测改为由真实飞抵驱动元宝计数、储备扣减、优先城市加成与最近 3 条派送记录
+- `route-expansion-and-commands`：默认航线扩至 27 城，新增三种航线模式与「设为下一站」覆盖，引擎订阅变化无缝重建航线
+- `radar-interactive-controls`：雷达可切换 `500 / 1000 / 2000 NM` 与 `东亚 / 北大西洋 / 全球` 扇区，保持默认东亚 + 500 NM
+- 验证：25 个测试文件、94 项全部通过；`npm run build`、`npm run test:e2e`（5 个场景）、`openspec validate --all --strict`（10 项主规格）全部通过
+- 浏览器：已核对极光在静止镜头下流动且减少动效静止、雷达档位与扇区切换、航线模式切换、中文默认与无脚本错误
+- 未执行：推送、Git 配置修改、草稿持久化、后端或真实航班数据
 
 ---
 

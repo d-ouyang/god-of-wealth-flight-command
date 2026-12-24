@@ -1,26 +1,43 @@
 import { CatmullRomCurve3, Vector3 } from 'three'
-import { routeCities, type City } from '../data/worldCities'
+import { routeCitiesByMode, type City } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
 import { blendDirections, clamp, locationVector, type Projection } from './math'
+import { getRouteMode, getRouteModeState, sameCity, type RouteMode } from './routeMode'
 
-export function flightRoute(p: Priority) {
-  const same = (c: City) =>
-    Math.abs(c.lat - p.city.lat) < 0.0001 && Math.abs(c.lng - p.city.lng) < 0.0001
-  if (routeCities.some(same)) return routeCities.map((c) => (same(c) ? p.city : c))
+export function citiesForMode(mode: RouteMode = getRouteMode()): City[] {
+  return routeCitiesByMode[mode]
+}
+
+function insertShortest(route: City[], city: City): City[] {
   // Insert the shortest detour along the existing sequence of great circles.
-  let insert = routeCities.length - 1,
+  let insert = route.length - 1,
     best = Infinity
-  const target = locationVector(p.city)
-  routeCities.forEach((c, i) => {
+  const target = locationVector(city)
+  route.forEach((c, i) => {
     const a = locationVector(c),
-      b = locationVector(routeCities[(i + 1) % routeCities.length])
+      b = locationVector(route[(i + 1) % route.length])
     const cost = a.angleTo(target) + target.angleTo(b) - a.angleTo(b)
     if (cost < best) {
       best = cost
       insert = i + 1
     }
   })
-  return [...routeCities.slice(0, insert), p.city, ...routeCities.slice(insert)]
+  return [...route.slice(0, insert), city, ...route.slice(insert)]
+}
+
+export function flightRoute(p: Priority): City[] {
+  const base = citiesForMode()
+  const same = (c: City) =>
+    Math.abs(c.lat - p.city.lat) < 0.0001 && Math.abs(c.lng - p.city.lng) < 0.0001
+  let route = base.some(same) ? base.map((c) => (same(c) ? p.city : c)) : insertShortest(base, p.city)
+  const override = getRouteModeState().override
+  if (!override) return route
+  const { city, afterCode } = override
+  route = route.filter((c) => !sameCity(c, city))
+  if (!route.length) return [city]
+  const anchor = afterCode ? route.findIndex((c) => c.code === afterCode) : -1
+  if (anchor >= 0) return [...route.slice(0, anchor + 1), city, ...route.slice(anchor + 1)]
+  return insertShortest(route, city)
 }
 export function makeArc(from: City, to: City) {
   const a = locationVector(from),

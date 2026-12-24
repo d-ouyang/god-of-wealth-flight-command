@@ -1,7 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getMessages } from '../i18n/messages'
 import type { Locale } from '../i18n/locale'
 import geography from '../globe/geography.json'
+
+const RADAR_SECTORS = [
+  { lat: 31, lng: 121, longitudeSpan: 120, latitudeScale: 0.73 },
+  { lat: 45, lng: -40, longitudeSpan: 120, latitudeScale: 0.73 },
+  { lat: 20, lng: 0, longitudeSpan: 360, latitudeScale: 0.73 },
+] as const
+
+const RADAR_RANGES = [500, 1000, 2000] as const
 
 const tau = Math.PI * 2
 const contacts = [
@@ -23,22 +31,27 @@ function ring(ctx: Surface, x: number, y: number, r: number) {
   ctx.arc(x, y, r, 0, tau)
 }
 
-export function radarSector() {
-  return { lat: 31, lng: 121, longitudeSpan: 120, latitudeScale: 0.73 }
+export function radarSector(index = 0) {
+  return RADAR_SECTORS[index] ?? RADAR_SECTORS[0]
 }
 
-export function radarMapOffset() {
-  const sector = radarSector()
+export function radarRange(index = 0) {
+  const nm = RADAR_RANGES[index] ?? RADAR_RANGES[0]
+  return { nm, label: `${nm} NM`, rings: (nm / 500) * 4 }
+}
+
+export function radarMapOffset(index = 0) {
+  const sector = radarSector(index)
   return {
     x: (-4096 * 4 * sector.lng) / 360,
     y: (-4096 * 4 * (90 + sector.lat)) / 360,
   }
 }
 
-function coastlines(ctx: Surface, w: number, h: number) {
-  // Isolate the East Asia sector of the same vector map as the globe.
+function coastlines(ctx: Surface, w: number, h: number, sectorIndex: number) {
+  // Isolate the selected sector of the same vector map as the globe.
   // Rasterizing at the phosphor pitch keeps the coastlines visible but quiet.
-  const sector = radarSector()
+  const sector = radarSector(sectorIndex)
   const mask = document.createElement('canvas')
   const pitch = 3
   mask.width = Math.ceil(w / pitch)
@@ -47,7 +60,7 @@ function coastlines(ctx: Surface, w: number, h: number) {
   m.translate(mask.width / 2, mask.height / 2)
   const factor = mask.width / ((4096 * 4 * sector.longitudeSpan) / 360)
   m.scale(factor, factor / sector.latitudeScale)
-  const offset = radarMapOffset()
+  const offset = radarMapOffset(sectorIndex)
   m.translate(offset.x, offset.y)
   m.fill(new Path2D(geography.land), 'evenodd')
   m.globalCompositeOperation = 'destination-out'
@@ -65,8 +78,18 @@ function coastlines(ctx: Surface, w: number, h: number) {
   ctx.globalAlpha = 1
 }
 
-function drawPlate(ctx: Surface, w: number, h: number, r: number, locale: Locale) {
+function drawPlate(
+  ctx: Surface,
+  w: number,
+  h: number,
+  r: number,
+  locale: Locale,
+  rangeIndex: number,
+  sectorIndex: number,
+) {
   const hud = getMessages(locale).content.hud
+  const range = radarRange(rangeIndex)
+  const rangeLabel = hud.rangeOptions[rangeIndex] ?? range.label
   const cx = w / 2,
     cy = h / 2
   const bg = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(cx, cy))
@@ -75,13 +98,13 @@ function drawPlate(ctx: Surface, w: number, h: number, r: number, locale: Locale
   bg.addColorStop(1, '#020f10')
   ctx.fillStyle = bg
   ctx.fillRect(0, 0, w, h)
-  coastlines(ctx, w, h)
+  coastlines(ctx, w, h, sectorIndex)
   ctx.save()
   ctx.translate(cx, cy)
   ctx.lineWidth = 0.65
   ctx.strokeStyle = 'rgba(70,239,167,.145)'
   ctx.beginPath()
-  const pitch = r / 4
+  const pitch = r / range.rings
   for (let i = 1; i * pitch < Math.max(cx, cy); i++) {
     for (const sign of [-1, 1]) {
       const k = sign * i * pitch
@@ -102,10 +125,10 @@ function drawPlate(ctx: Surface, w: number, h: number, r: number, locale: Locale
   ctx.lineTo(0, r)
   ctx.stroke()
   ctx.setLineDash([])
-  for (let j = 1; j <= 4; j++) {
+  for (let j = 1; j <= range.rings; j++) {
     ring(ctx, 0, 0, j * pitch)
-    ctx.strokeStyle = j === 4 ? '#39e59dba' : '#36d49483'
-    ctx.lineWidth = j === 4 ? 1 : 0.75
+    ctx.strokeStyle = j === range.rings ? '#39e59dba' : '#36d49483'
+    ctx.lineWidth = j === range.rings ? 1 : 0.75
     ctx.stroke()
   }
   // Calibrated bezel ticks at three-degree intervals.
@@ -137,7 +160,7 @@ function drawPlate(ctx: Surface, w: number, h: number, r: number, locale: Locale
     ctx.fillStyle = '#59c69c'
     ctx.textBaseline = 'bottom'
     ctx.font = `500 ${size}px "JetBrains Mono", monospace`
-    ctx.fillText(hud.range, 9, h - 7)
+    ctx.fillText(rangeLabel, 9, h - 7)
     for (let i = 0; i < 5; i++) {
       const bar = 2 + i * 2
       ctx.fillStyle = i === 4 ? '#25735c' : '#40e499'
@@ -216,6 +239,8 @@ function drawSweep(ctx: Surface, r: number, time: number) {
 
 export function CrtRadarScope({ reduced, locale }: { reduced: boolean; locale: Locale }) {
   const hud = getMessages(locale).content.hud
+  const [rangeIndex, setRangeIndex] = useState(0)
+  const [sectorIndex, setSectorIndex] = useState(0)
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current!
@@ -261,7 +286,7 @@ export function CrtRadarScope({ reduced, locale }: { reduced: boolean; locale: L
       canvas.height = plate.height = h * scale
       base.setTransform(scale, 0, 0, scale, 0, 0)
       ctx.setTransform(scale, 0, 0, scale, 0, 0)
-      drawPlate(base, w, h, radius, locale)
+      drawPlate(base, w, h, radius, locale, rangeIndex, sectorIndex)
       draw(performance.now())
     }
     const observer = new ResizeObserver(resize)
@@ -274,14 +299,44 @@ export function CrtRadarScope({ reduced, locale }: { reduced: boolean; locale: L
       cancelAnimationFrame(frame)
       observer.disconnect()
     }
-  }, [reduced, locale])
+  }, [reduced, locale, rangeIndex, sectorIndex])
 
   return (
-    <canvas
-      ref={ref}
-      role="img"
-      aria-label={hud.radar}
-      style={{ display: 'block', width: '100%', height: '100%' }}
-    />
+    <div className="radar-controls-root">
+      <div className="radar-canvas-wrap">
+        <canvas
+          ref={ref}
+          role="img"
+          aria-label={hud.radar}
+          style={{ display: 'block', width: '100%', height: '100%' }}
+        />
+      </div>
+      <div className="radar-controls">
+        <div className="radar-controls-row" role="group">
+          {hud.rangeOptions.map((label, index) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={rangeIndex === index}
+              onClick={() => setRangeIndex(index)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="radar-controls-row" role="group">
+          {hud.sectors.map((label, index) => (
+            <button
+              key={label}
+              type="button"
+              aria-pressed={sectorIndex === index}
+              onClick={() => setSectorIndex(index)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
   )
 }

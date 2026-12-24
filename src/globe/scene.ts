@@ -5,6 +5,7 @@ import { CanvasEarth } from './canvasFallback'
 import { type FlightPose } from './flightBuilder'
 import { drawFlightSprite, loadFlightSprite } from './flightSprite'
 import { coordinates } from './math'
+import { renderKey } from './renderCache'
 
 export class RadarScene {
   private renderer?: WebGLRenderer
@@ -57,7 +58,9 @@ export class RadarScene {
   }
   render(camera: OrthographicCamera, w: number, h: number, r: number, time: number, moving: boolean) {
     const view = coordinates(camera.position)
-    const key = [view.lat.toFixed(2), view.lng.toFixed(2), r.toFixed(1), moving].join()
+    // Canvas2D 降级不消费 uTime，保持仅按视角 / 半径 / 移动状态重绘；
+    // WebGL 以量化时间推进极光冠，减少动效下 time 恒为 0 时键仍恒定。
+    const key = renderKey(view, r, moving, this.renderer ? time : 0)
     if (key === this.lastView) return
     this.lastView = key
     if (this.renderer) {
