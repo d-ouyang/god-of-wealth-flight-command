@@ -100,10 +100,12 @@ npm test
 |---|---|
 | `ingot-reserve-commands` | `src/components/TelemetrySidebar.tsx`、`src/components/CommandHeader.tsx`、其专属新测试 |
 | `tokyo-collection` | `src/globe/beacons.ts`、其专属新测试 |
-| `china-route-favor` | `src/data/worldCities.ts`、其专属新测试 |
+| `china-route-favor` | `src/data/worldCities.ts`、`src/globe/routeMode.test.ts`、`src/globe/flightArcs.defaultRoute.test.ts`（仅更新因航线数据变化而失效的长度/顺序断言）、其专属新测试 |
 | `share-poster-and-film` | `src/exporters/poster.ts`（新）、`src/components/ExportModal.tsx`、`src/exporters/exportRadar.ts`、`src/exporters/certificate.ts`、`src/components/export.css`、其专属新测试 |
 
 每个子变更 MUST 新建自己的 OpenSpec 变更目录、完成 proposal / design / specs / tasks、`--strict` 校验与实施；MUST NOT 执行 `openspec archive`、`git commit` / `push`、或写入冻结文件与其他变更目录；归档由协调者串行执行。
+
+补充：`china-route-favor` 是唯一允许更新既有测试断言的方向（仅限上表列出的两个文件），因为 `global` 航线加密后硬编码的 27 城断言必然失效；其他方向 MUST 保证既有测试原样通过。`share-poster-and-film` MUST 保持 `downloadName()` 现有语义，不改 `src/exporters/filename.test.ts`，也不改录制时长常量。
 - 未执行：推送、Git 配置修改、草稿持久化、后端或真实航班数据
 
 ---
