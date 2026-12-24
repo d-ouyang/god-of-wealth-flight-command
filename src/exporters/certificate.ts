@@ -2,6 +2,7 @@ import type { Priority } from '../store/flightStore'
 import type { Locale } from '../i18n/locale'
 import { getMessages } from '../i18n/messages'
 import { localizeCity } from '../data/worldCities'
+import { wrapCertificateText } from '../globe/canvasTextFit'
 const ink = '#122e46'
 const gold = '#ab792e'
 const red = '#a2313d'
@@ -143,19 +144,7 @@ function frame(ctx: Paint) {
 }
 
 function rows(ctx: Paint, input: string, maxWidth: number, maxLines: number) {
-  let rest = input.replace(/\s+/g, ' ').trim()
-  const lines: string[] = []
-  while (rest.length && lines.length < maxLines - 1 && ctx.measureText(rest).width > maxWidth) {
-    const chars = Array.from(rest)
-    let i = 1
-    while (i < chars.length && ctx.measureText(chars.slice(0, i + 1).join('')).width < maxWidth) i++
-    const lastSpace = chars.slice(0, i).lastIndexOf(' ')
-    if (lastSpace > i / 2) i = lastSpace
-    lines.push(chars.slice(0, i).join(''))
-    rest = chars.slice(i).join('').trim()
-  }
-  if (rest) lines.push(rest)
-  return lines
+  return wrapCertificateText(input, maxWidth, maxLines, (text) => ctx.measureText(text).width)
 }
 
 export function coordinates(lat: number, lng: number) {
@@ -194,7 +183,8 @@ export function drawCertificate(canvas: HTMLCanvasElement, priority: Priority, l
     ctx.font = font
     ctx.fillStyle = color
     ctx.letterSpacing = spacing + 'px'
-    ctx.fillText(text, x, y, width)
+    const fitted = wrapCertificateText(text, width, 1, (value) => ctx.measureText(value).width)[0]
+    ctx.fillText(fitted, x, y, width)
     ctx.letterSpacing = '0px'
   }
   frame(ctx)

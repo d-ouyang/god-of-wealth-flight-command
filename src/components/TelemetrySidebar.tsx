@@ -101,14 +101,14 @@ export function TelemetrySidebar({
           <div className="flex justify-between items-center">
             <div className="instrument-label">
               <Coins size={15} />
-              {h.carrots}
+              {h.ingotReserve}
             </div>
             <b>{t.reserve}%</b>
           </div>
           <div
             className="reserve-meter"
             role="meter"
-            aria-label={h.carrots}
+            aria-label={h.ingotReserve}
             aria-valuenow={t.reserve}
             aria-valuemin={0}
             aria-valuemax={100}

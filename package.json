@@ -1,5 +1,5 @@
 {
-  "name": "northstar-flight-command",
+  "name": "god-of-wealth-flight-command",
   "version": "1.0.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,8 @@
     "build": "tsc --noEmit && vite build",
     "dev": "vite",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "node tests/e2e/acceptance.mjs"
   },
   "dependencies": {
     "@fontsource/inter": "^5.1.0",
@@ -30,6 +31,7 @@
     "@vitejs/plugin-react": "^4.3.4",
     "autoprefixer": "^10.4.20",
     "jsdom": "^31.3.0",
+    "playwright-core": "^1.66.1",
     "postcss": "^8.4.49",
     "tailwindcss": "~3.4.17",
     "typescript": "~5.7.2",

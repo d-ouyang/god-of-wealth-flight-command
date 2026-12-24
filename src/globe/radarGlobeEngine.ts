@@ -9,7 +9,7 @@ import { Flight, type FlightFrame, drawRoutes } from './flightArcs'
 import { RadarScene } from './scene'
 import { drawOrbit, starfield } from './starfield'
 import { drawCities, pickBeacon, drawDrop, type Marker } from './beacons'
-import { drawContrail, pose, sleighBadge } from './sleighBuilder'
+import { drawContrail, pose, flightBadge } from './flightBuilder'
 
 export function globalOrbitLook(city: City) {
   if (city.code === shanghai.code) return { lat: 24, lng: 140 }
@@ -304,7 +304,7 @@ export class RadarGlobeEngine {
       this.focus ? localizeCity(this.focus, this.locale) : null,
       this.locale,
     )
-    sleighBadge(ctx, s, w, this.locale)
+    flightBadge(ctx, s, w, this.locale)
     if (this.recording) this.compose()
   }
   dispose() {

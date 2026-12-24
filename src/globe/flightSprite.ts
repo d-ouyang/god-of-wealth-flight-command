@@ -1,5 +1,5 @@
 import spriteUrl from '../assets/caishen-flight.png'
-import type { SleighPose } from './sleighBuilder'
+import type { FlightPose } from './flightBuilder'
 
 export const flightSpriteSrc = spriteUrl
 
@@ -13,7 +13,7 @@ export function loadFlightSprite() {
 
 export function drawFlightSprite(
   ctx: CanvasRenderingContext2D,
-  s: Pick<SleighPose, 'x' | 'y' | 'angle' | 'dir' | 'scale'>,
+  s: Pick<FlightPose, 'x' | 'y' | 'angle' | 'dir' | 'scale'>,
   image: CanvasImageSource,
 ) {
   ctx.save()

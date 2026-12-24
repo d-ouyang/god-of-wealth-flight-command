@@ -59,6 +59,7 @@ radius: "Aerospace instrumentation: 6px chamfered-feel bordered panels, 10px gla
 
 - 财神沿大圆航线连续飞行，带金色尾迹、轻晃和追焦放大
 - 切换机位约 1.25 秒平滑转向；拖拽后返回全球轨道
+- 音效默认静音，开启后使用本地合成的除夕锣鼓、鼓点与鞭炮质感，保留影片录音音轨
 - CRT 雷达保持扫描光束、距离圈、方位字和约 40fps 动效
 - 减少动效时降低循环频率，雷达停在静止帧，镜头瞬切
 

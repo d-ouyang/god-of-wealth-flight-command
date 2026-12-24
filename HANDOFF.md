@@ -5,9 +5,11 @@
 - 文档日期：2026-12-24
 - 仓库路径：`/Users/ouyangding/Downloads/santa-global-flight-radar-command`
 - 当前分支：`feat/god-of-wealth-flight`
-- 基线提交：`24e016f...`（上一轮归档提交；前序基线 `c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
-- 工作区：干净；本轮实现、测试、文档和 OpenSpec 归档均已提交
-- 已归档 OpenSpec 变更：`chuxi-visual-polish` → `openspec/changes/archive/2026-12-24-chuxi-visual-polish/`
+- 基线提交：`e36583e...`（前序 `24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
+- 工作区：包含本轮归档提交前的未提交实现、测试与文档
+- 已归档 OpenSpec 变更：
+  - `chuxi-visual-polish` → `openspec/changes/archive/2026-12-24-chuxi-visual-polish/`
+  - `nye-acceptance-audio-and-cleanup` → `openspec/changes/archive/2026-12-24-nye-acceptance-audio-and-cleanup/`
 - 当前 OpenSpec 状态：无进行中的变更；下一轮范围待用户确认后新建正式变更
 - 远程仓库：无
 - 默认预览：`http://localhost:5173/`
@@ -34,8 +36,8 @@ git log -6 --oneline
 npm test
 ```
 
-4. 当前基线提交上的测试结果为 17 个文件、45 项，全部通过（前序基线 `c0752e9` 为 14 个文件、37 项）。
-5. 本轮三项任务已完成，见下方「本轮完成记录」。后续新需求按第 6 条建立新的 OpenSpec 变更。
+4. 当前工作区测试结果为 21 个文件、60 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过（基线 `e36583e` 为 17 个文件、45 项）。
+5. 前一轮三项任务已完成；本轮四项迭代见下方「本轮完成记录（二）」。后续新需求按第 6 条建立新的 OpenSpec 变更。
 6. 没有用户明确要求时，不要提交、不要推送、不要改 git config。本项目后续统一按完整 OpenSpec 流程执行：新需求先新建正式变更，完成 proposal / design / specs / tasks，再实施、验收并归档。若用户后来要求提交，再按仓库现有英文提交说明风格来写。
 
 `ARCHITECTURE.md`、`README.md`、`DESIGN.md`、`GLOSSARY.md` 已校正为当前财神除夕现状；`prompt.md` 保留历史原文，不代表当前产品目标。实现时以源码、主规格和本文件为准。
@@ -50,8 +52,18 @@ npm test
 - 极光：WebGL 与 Canvas 共享暖金 / 暗红色板，主色为 `#FBBF24`、`#F5C451`、`#C8922A`、`#8C2F39`
 - 测试：17 个文件、45 项全部通过；`npm run build` 通过；`openspec validate --all --strict` 为 5 项全部通过
 - 浏览器：已验证默认中文与欧阳 / 上海、四机位、中天东亚视角、东亚雷达、暖金暗红极光、中英切换、规划器锁定、`#gift=` 还原、证书与影片预览、390px 窄屏、减少动效和 Canvas2D 降级
-- 未执行：推送、Git 配置修改、地球贴图提速、内部标识重命名、音效替换、草稿持久化、后端或真实航班数据
-- 下一轮：第 2 节三项任务均已完成，当前 HANDOFF 没有新的待办指标；新需求需先新建 OpenSpec 变更
+- 未执行：推送、Git 配置修改、地球贴图提速、草稿持久化、后端或真实航班数据
+- 下一轮：第 2 节三项任务均已完成；用户已选择继续前四项遗留质量工作，见下方「本轮完成记录（二）」
+
+## 本轮完成记录（二）（2026-12-24）
+
+- OpenSpec：`nye-acceptance-audio-and-cleanup` 按 proposal → design → specs → tasks → 实施 → 验收执行，完成后归档并同步主规格
+- Playwright：新增 `playwright-core`、`tests/e2e/acceptance.mjs` 与 `npm run test:e2e`，覆盖 `1440×900`、`1920×1080`、`390×844` 及 `prefers-reduced-motion: reduce` 共 5 个场景
+- 音效：`src/audio/nyeVoices.ts` 与 `src/audio/radarAudio.ts` 改为本地合成锣鼓、鼓点与鞭炮质感，默认静音与影片录音音轨不变
+- 小屏排版：新增 `src/globe/canvasTextFit.ts`，保护呼号牌、金色优先信标标签和证书中文长文本在 390px 舞台与 2400×1600 画稿内不裁切
+- 内部标识：`sleighBuilder.ts` → `flightBuilder.ts`，`SleighPose` → `FlightPose`，`sleighBadge` → `flightBadge`，`stage.sleigh` → `stage.callsign`，`hud.carrots` → `hud.ingotReserve`，包名 → `god-of-wealth-flight-command`
+- 测试：21 个文件、60 项全部通过；`npm run build` 与 `npm run test:e2e`（5 个场景）通过；`openspec validate --all --strict` 为 7 项全部通过
+- 主规格：新增 `browser-acceptance` 与 `festive-audio`，`mission-visualization` 增加 2 项小屏与证书排版要求
 
 ---
 
@@ -274,7 +286,7 @@ npm run preview
 - 字体、图标、图片、音频都走本地包
 - 许可证仍是 CC BY-NC 4.0，非商用
 
-内部代码可以继续叫 `sleigh`、`polarCurtain`、`carrots`。本轮只要求可见界面和文档与财神除夕主题一致。
+内部代码现在使用 `flightBuilder`、`FlightPose`、`callsign`、`ingotReserve`；`polarCurtain` 未重命名。以上为当前约束，覆盖前一轮“暂不重命名”的旧说明。
 
 ---
 
@@ -364,7 +376,7 @@ npm run preview
 | `src/globe/radarGlobeEngine.ts` | 循环、四机位、中天镜头、极光帷幕调用 |
 | `src/globe/flightSprite.ts` | 财神图绘制 |
 | `src/assets/caishen-flight.png` | 当前飞行素材 |
-| `src/globe/sleighBuilder.ts` | 姿态、尾迹、呼号牌。文件名本轮不改 |
+| `src/globe/flightBuilder.ts` | 姿态、尾迹、呼号牌 |
 | `src/globe/scene.ts` | WebGL 地球或 Canvas 降级，并绘制飞行图 |
 | `src/globe/atmosphereShader.ts` | 地球光照、大气、极光冠 |
 | `src/globe/polarCurtain.ts` | Canvas 极光帷幕 |

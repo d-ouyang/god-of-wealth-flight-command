@@ -19,7 +19,8 @@
 ```bash
 npm install
 npm run dev      # 默认 http://localhost:5173/
-npm test         # Vitest
+npm test         # Vitest 单元测试
+npm run test:e2e # Playwright 多视口与减少动效验收
 npm run build    # 生产构建到 dist/
 npm run preview  # 预览生产构建
 ```

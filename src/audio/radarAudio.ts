@@ -1,17 +1,11 @@
-type Voice = {
-  hz: number
-  start: number
-  length: number
-  volume: number
-  endHz?: number
-  type?: OscillatorType
-}
+import { nyeCues, type NyeVoice } from './nyeVoices'
 
 /** All sounds are generated on demand, after the visitor turns on sound. */
 export class RadarAudio {
   private ctx: AudioContext | null = null
   private bus: GainNode | null = null
   private output: MediaStreamAudioDestinationNode | null = null
+  private noise: AudioBuffer | null = null
   private active = false
   private lastPing = -Infinity
 
@@ -27,6 +21,10 @@ export class RadarAudio {
           this.output = ctx.createMediaStreamDestination()
           this.bus.connect(this.output)
         }
+        const length = Math.floor(ctx.sampleRate * 0.35)
+        this.noise = ctx.createBuffer(1, length, ctx.sampleRate)
+        const samples = this.noise.getChannelData(0)
+        for (let i = 0; i < length; i++) samples[i] = Math.random() * 2 - 1
       } catch {
         return
       }
@@ -40,73 +38,66 @@ export class RadarAudio {
     if (on) this.chime()
   }
 
-  private play(parts: Voice[]) {
+  private play(voices: NyeVoice[]) {
     if (!this.active || !this.ctx || !this.bus) return
     const ctx = this.ctx
     const origin = ctx.currentTime + 0.009
-    for (const { hz, start, length, volume, type, endHz } of parts) {
-      const t = origin + start
-      const voice = ctx.createOscillator()
+    for (const voice of voices) {
+      const t = origin + voice.start
       const gain = ctx.createGain()
-      voice.type = type ?? 'sine'
-      voice.frequency.setValueAtTime(hz, t)
-      if (endHz) voice.frequency.exponentialRampToValueAtTime(endHz, t + length)
       gain.gain.setValueAtTime(0, t)
-      gain.gain.linearRampToValueAtTime(volume, t + 0.006)
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + length)
-      voice.connect(gain)
+      gain.gain.linearRampToValueAtTime(voice.volume, t + 0.004)
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + voice.length)
       gain.connect(this.bus)
-      voice.onended = () => {
-        voice.disconnect()
-        gain.disconnect()
+
+      if (voice.kind === 'noise' && this.noise) {
+        const source = ctx.createBufferSource()
+        const filter = ctx.createBiquadFilter()
+        source.buffer = this.noise
+        filter.type = 'bandpass'
+        filter.frequency.setValueAtTime(voice.filterHz ?? 2400, t)
+        filter.Q.setValueAtTime(0.85, t)
+        source.connect(filter)
+        filter.connect(gain)
+        source.onended = () => {
+          source.disconnect()
+          filter.disconnect()
+          gain.disconnect()
+        }
+        source.start(t)
+        source.stop(t + voice.length + 0.005)
+      } else if (voice.hz) {
+        const osc = ctx.createOscillator()
+        osc.type = voice.type ?? 'triangle'
+        osc.frequency.setValueAtTime(voice.hz, t)
+        if (voice.endHz) osc.frequency.exponentialRampToValueAtTime(voice.endHz, t + voice.length)
+        osc.connect(gain)
+        osc.onended = () => {
+          osc.disconnect()
+          gain.disconnect()
+        }
+        osc.start(t)
+        osc.stop(t + voice.length + 0.005)
       }
-      voice.start(t)
-      voice.stop(t + length + 0.005)
     }
   }
 
   ping() {
     if (!this.active || !this.ctx || this.ctx.currentTime - this.lastPing < 0.25) return
     this.lastPing = this.ctx.currentTime
-    this.play([
-      { hz: 1160, endHz: 1080, start: 0, length: 0.38, volume: 0.085 },
-      { hz: 1100, endHz: 1060, start: 0.15, length: 0.42, volume: 0.02 },
-    ])
+    this.play(nyeCues.ping())
   }
 
   chime() {
-    this.play([
-      { hz: 622.25, start: 0, length: 0.105, volume: 0.12, type: 'triangle' },
-      { hz: 932.33, start: 0.085, length: 0.3, volume: 0.1 },
-      { hz: 1864.66, start: 0.085, length: 0.17, volume: 0.014 },
-    ])
+    this.play(nyeCues.chime())
   }
 
   fanfare() {
-    this.play(
-      [523.25, 659.25, 783.99, 1046.5, 1318.5].flatMap((hz, i) => [
-        { hz, start: i * 0.12, length: 0.85, volume: 0.12 },
-        { hz: hz * 2.01, start: i * 0.12, length: 0.48, volume: 0.025 },
-        { hz: hz * 0.5, start: i * 0.12, length: 0.66, volume: 0.055 },
-      ]),
-    )
+    this.play(nyeCues.fanfare())
   }
 
   bells() {
-    const strikes = [0, 0.058, 0.164, 0.236, 0.34, 0.448, 0.51, 0.69]
-    this.play(
-      strikes.flatMap((start, i) => {
-        const volume = 0.01 + 0.031 * Math.sin((Math.PI * i) / strikes.length)
-        const root = (i % 2 ? 1760 : 1568) * (1.05 - start * 0.13)
-        return [1, 1.474, 2.331, 3.99].map((factor, j) => ({
-          hz: root * factor,
-          endHz: root * factor * 0.979,
-          start,
-          length: 0.5 - j * 0.075,
-          volume: volume / (1 + j * 0.47),
-        }))
-      }),
-    )
+    this.play(nyeCues.bells())
   }
 
   getStream() {
@@ -121,6 +112,7 @@ export class RadarAudio {
     this.ctx = null
     this.bus = null
     this.output = null
+    this.noise = null
     this.lastPing = -Infinity
   }
 }

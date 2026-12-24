@@ -2,7 +2,7 @@ import { Mesh, OrthographicCamera, Scene, WebGLRenderer } from 'three'
 import { atmosphere, aurora, earthMesh } from './atmosphereShader'
 import { createEarthCanvas } from './earthTextureGen'
 import { CanvasEarth } from './canvasFallback'
-import { type SleighPose } from './sleighBuilder'
+import { type FlightPose } from './flightBuilder'
 import { drawFlightSprite, loadFlightSprite } from './flightSprite'
 import { coordinates } from './math'
 
@@ -66,7 +66,7 @@ export class RadarScene {
       this.renderer.render(this.space, camera)
     } else this.fallback!.render(this.ctx!, w, h, r, view, moving)
   }
-  drawModel(ctx: CanvasRenderingContext2D, s: SleighPose, _time: number) {
+  drawModel(ctx: CanvasRenderingContext2D, s: FlightPose, _time: number) {
     if (!this.sprite.complete || !this.sprite.naturalWidth) return
     drawFlightSprite(ctx, s, this.sprite)
   }

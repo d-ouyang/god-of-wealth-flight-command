@@ -2,10 +2,11 @@ import { Raycaster, Vector2, type OrthographicCamera, type Vector3 } from 'three
 import type { City } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
 import { clamp, locationVector, TAU, type Point, type Projection } from './math'
-import type { SleighPose } from './sleighBuilder'
+import type { FlightPose } from './flightBuilder'
 import type { Locale } from '../i18n/locale'
 import { localizeCity } from '../data/worldCities'
 import { priorityBeaconLabel } from './priorityLabel'
+import { fitStageLabel } from './canvasTextFit'
 type Rect = { x: number; y: number; w: number; h: number }
 export type Marker = { city: City; point: Point; vector: Vector3; rect?: Rect }
 function intersects(a: Rect, b: Rect) {
@@ -76,15 +77,19 @@ function drawPriority(
 ) {
   const h = small ? 22 : 31
   ctx.save()
-  const label = priorityBeaconLabel(dest, locale, small)
-  ctx.font =
-    '600 ' +
-    (small ? 10 : 12) +
-    'px ' +
-    (locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"JetBrains Mono", monospace')
-  const w = Math.ceil(ctx.measureText(label).width) + (small ? 34 : 40)
-  const left = clamp(Math.round(p.x - w - 24), 10, width - w - 10)
-  const right = clamp(Math.round(p.x + 24), 10, width - w - 10)
+  const base = small ? 10 : 12
+  const family = locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"JetBrains Mono", monospace'
+  ctx.font = `600 ${base}px ${family}`
+  const layout = fitStageLabel(
+    priorityBeaconLabel(dest, locale, small),
+    width,
+    (text) => ctx.measureText(text).width,
+    { base, min: small ? 7 : 9, padding: small ? 34 : 40 },
+  )
+  ctx.font = `600 ${layout.fontSize}px ${family}`
+  const w = layout.width
+  const left = clamp(Math.round(p.x - w - 24), 8, width - w - 8)
+  const right = clamp(Math.round(p.x + 24), 8, width - w - 8)
   const up = small ? Math.round(Math.min(84, width * 0.21)) : 78
   const candidates = [-up, -up - 13, -up + 12, -up - 30, 36, 58, 80].flatMap((dy) =>
     [left, right].map((x) => ({
@@ -117,7 +122,7 @@ function drawPriority(
   ctx.fillStyle = '#ffca43'
   star(ctx, x + (small ? 13 : 16), y + h / 2 + 0.3, small ? 6 : 7.5)
   ctx.textBaseline = 'middle'
-  ctx.fillText(label, x + (small ? 24 : 30), y + h / 2 + 0.6)
+  ctx.fillText(layout.text, x + (small ? 24 : 30), y + h / 2 + 0.6)
   ctx.restore()
   return { x, y, w, h }
 }
@@ -148,7 +153,7 @@ export function drawCities(
   w: number,
   h: number,
   t: number,
-  s: SleighPose,
+  s: FlightPose,
   hover: City | null,
   focus: City | null,
   locale: Locale = 'en',

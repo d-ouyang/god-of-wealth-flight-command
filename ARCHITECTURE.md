@@ -67,11 +67,13 @@
 ```bash
 npm install
 npm run dev      # 本地预览，默认 http://localhost:5173/
+npm test         # Vitest 单元测试
+npm run test:e2e # Playwright 多视口与减少动效验收
 npm run build    # 生产构建到 dist/
 npm run preview  # 预览构建结果
 ```
 
-仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 14 个测试文件、37 项测试；浏览器验收仍覆盖桌面、约 390px 宽度和 `prefers-reduced-motion`。
+仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 21 个测试文件、60 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
 
 ---
 
@@ -106,7 +108,7 @@ santa-global-flight-radar-command/
     │   ├── urbanLights.ts          城市灯火与近似道路
     │   ├── atmosphereShader.ts     地球着色、大气层、极光冠
     │   ├── flightArcs.ts           航线编排、大圆弧、航线绘制
-    │   ├── sleighBuilder.ts        飞行姿态、尾迹、呼号牌
+    │   ├── flightBuilder.ts        飞行姿态、尾迹、呼号牌
     │   ├── flightSprite.ts         财神飞行形象绘制
     │   ├── beacons.ts              城市信标、标签、拾取、空投涟漪
     │   ├── polarCurtain.ts         Canvas 极光帷幕
@@ -173,7 +175,7 @@ index.html
 | 状态层 | `src/store/flightStore.ts` | 读写 `#gift=`、默认优先站、复制链接 |
 | 遥测层 | `src/store/telemetry.ts` | 把飞行帧换算成 HUD 读数 |
 | 引擎层 | `src/globe/*` | 地球、航线、财神飞行形象、信标、机位、拾取 |
-| 音频层 | `src/audio/radarAudio.ts` | 合成音效，并提供录音音轨 |
+| 音频层 | `src/audio/nyeVoices.ts`、`src/audio/radarAudio.ts` | 除夕锣鼓 / 鞭炮音色描述，并提供录音音轨 |
 | 导出层 | `src/exporters/*` | 证书与影片 |
 | 界面层 | `src/components/*` + `App.tsx` | 布局、弹窗、交互编排 |
 
@@ -436,14 +438,14 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 ### 5.9 音效
 
-全部由 Web Audio 现场合成：
+全部由 Web Audio 现场合成，音色描述集中在 `src/audio/nyeVoices.ts`，播放器为 `src/audio/radarAudio.ts`：
 
 | 音效 | 触发 |
 |---|---|
-| 雷达声呐脉冲 | 约每 4.7 秒一次；点击城市也会响 |
-| VHF 提示音 | 切机位、改速度、开弹窗、导出成功 |
-| 飞行铃声 | 切到追焦、飞抵城市、开始录像 |
-| 优先停靠号角 | 锁定航点 |
+| 轻锣木鱼点 | 约每 4.7 秒一次；点击城市也会响 |
+| 短锣与鼓点 | 切机位、改速度、开弹窗、导出成功 |
+| 鞭炮连响与小锣 | 切到追焦、飞抵城市、开始录像 |
+| 鼓点渐强 + 大锣 + 鞭炮 | 锁定航点 |
 
 音效同时接到 `MediaStreamDestination`。音效开启时，影片可带合成音轨。
 
@@ -499,7 +501,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 默认收礼人、城市名、礼物、寄语 | `src/content.ts` → `plannerContent.initial` | Ouyang / Shanghai / 中文礼物与寄语原文 |
 | 默认优先城市坐标 | `src/data/worldCities.ts` → `shanghai` | `SHA`，31.2304, 121.4737 |
 | 默认城市在 `cityContent` 中的显示名 | `src/content.ts` → `cityContent.SHA` | Shanghai |
-| 飞行呼号 | `src/content.ts` → `content.stage.sleigh` | `God of Wealth-01` |
+| 飞行呼号 | `src/content.ts` → `content.stage.callsign` | `God of Wealth-01` |
 | 雷达识别码 | `src/content.ts` → `content.hud.identifier` | `GOD OF WEALTH` |
 | 页脚署名 | 已从界面移除 | 不再显示 Template by VibeFather |
 | 品牌图标 | `gold-ingot.svg`，`index.html` favicon | 金元宝图形 |
@@ -509,7 +511,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 可选城市列表 | `src/data/worldCities.ts` → `selectableCities` | 60 座 |
 | 证书文件名、影片文件名 | `src/content.ts` → `exportContent` | `New-Years-Eve-Certificate` / `God-of-Wealth-Cruise` |
 | 证书画面文字 | `src/content.ts` → `exportContent.artwork` | Flight Clearance、CLEARED、NEW YEAR'S EVE 等 |
-| npm 包名 | `package.json` | `northstar-flight-command` |
+| npm 包名 | `package.json` | `god-of-wealth-flight-command` |
 
 ### 6.2 改默认城市时要一起动的地方
 
@@ -640,7 +642,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 界面按英文模板生成 | 默认中文，可切换英文，并记忆访客语言偏好 |
 | 30+ 可选城市 | 实际 60 座，另支持自定义坐标 |
 | 22+ 模块化 TypeScript 文件 | 已拆分，且多于 22 个源文件 |
-| Playwright 多视口测试 | 仓库使用 Vitest；当前 14 个测试文件、37 项测试，浏览器验收另行执行 |
+| Playwright 多视口测试 | 已通过 `tests/e2e/acceptance.mjs` 自动化覆盖三视口与减少动效 |
 | 大气色 | 文档间存在 `#60A5FA` 与 `#93C5FD` 两种写法 |
 | 打开即全球轨道 | 无 hash 时如此；带 `#gift=` 打开会直接进入优先停靠机位 |
 
