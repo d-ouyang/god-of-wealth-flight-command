@@ -5,7 +5,7 @@
 - 文档日期：2026-12-24
 - 仓库路径：`/Users/ouyangding/Downloads/santa-global-flight-radar-command`
 - 当前分支：`feat/god-of-wealth-flight`
-- 基线提交：`861d3ac...`（前序 `870f286`、`8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
+- 基线提交：`527ffb2...`（前序 `377265a`、`861d3ac`、`870f286`、`8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
 - 工作区：干净；本轮并行迭代的实现、测试、文档与 OpenSpec 归档均已提交
 - 已归档 OpenSpec 变更：
   - `chuxi-visual-polish` → `openspec/changes/archive/2026-12-24-chuxi-visual-polish/`
@@ -14,7 +14,8 @@
   - `live-mission-telemetry` → `openspec/changes/archive/2026-12-24-live-mission-telemetry/`
   - `radar-interactive-controls` → `openspec/changes/archive/2026-12-24-radar-interactive-controls/`
   - `route-expansion-and-commands` → `openspec/changes/archive/2026-12-24-route-expansion-and-commands/`
-- 当前 OpenSpec 状态：无进行中的变更；下一轮范围待用户确认后新建正式变更
+  - `shared-mission-foundation` → `openspec/changes/archive/2026-12-24-shared-mission-foundation/`
+- 当前 OpenSpec 状态：无进行中的变更；主规格共 11 项（新增 `mission-economy`）；下一步按「本轮完成记录（四）」的四个并行方向新建正式变更
 - 远程仓库：无
 - 默认预览：`http://localhost:5173/`
 
@@ -28,6 +29,7 @@
    - `openspec/specs/interface-language/spec.md`
    - `openspec/specs/localized-mission-ui/spec.md`
    - `openspec/specs/localized-export/spec.md`
+   - `openspec/specs/mission-economy/spec.md`
    - `GLOSSARY.md`
    - `src/content.ts`
    - `src/i18n/zh.ts`
@@ -40,8 +42,8 @@ git log -6 --oneline
 npm test
 ```
 
-4. 当前工作区测试结果为 25 个文件、94 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过（基线 `870f286` 为 21 个文件、60 项）。
-5. 前两轮任务已完成；本轮四项并行迭代见下方「本轮完成记录（三）」。后续新需求按第 6 条建立新的 OpenSpec 变更。
+4. 当前工作区测试结果为 28 个文件、113 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过；`openspec validate --all --strict` 为 11 项全部通过。
+5. 共享基座已完成并归档提交；下一轮四个方向按「本轮完成记录（四）」的白名单完全并行。后续新需求按第 6 条建立新的 OpenSpec 变更。
 6. 没有用户明确要求时，不要提交、不要推送、不要改 git config。本项目后续统一按完整 OpenSpec 流程执行：新需求先新建正式变更，完成 proposal / design / specs / tasks，再实施、验收并归档。若用户后来要求提交，再按仓库现有英文提交说明风格来写。
 
 `ARCHITECTURE.md`、`README.md`、`DESIGN.md`、`GLOSSARY.md` 已校正为当前财神除夕现状；`prompt.md` 保留历史原文，不代表当前产品目标。实现时以源码、主规格和本文件为准。
@@ -78,6 +80,30 @@ npm test
 - `radar-interactive-controls`：雷达可切换 `500 / 1000 / 2000 NM` 与 `东亚 / 北大西洋 / 全球` 扇区，保持默认东亚 + 500 NM
 - 验证：25 个测试文件、94 项全部通过；`npm run build`、`npm run test:e2e`（5 个场景）、`openspec validate --all --strict`（10 项主规格）全部通过
 - 浏览器：已核对极光在静止镜头下流动且减少动效静止、雷达档位与扇区切换、航线模式切换、中文默认与无脚本错误
+
+## 本轮完成记录（四）（2026-12-24）：共享基座
+
+- 目的：用户确认先做「共享基座」正式变更并归档，再把四个方向分给四个子 Agent 完全并行；要求先捋清冲突，有冲突就不能这样弄
+- 冲突分析：直接并行会在 `content.ts` / `zh.ts`（4 方）、`missionStats.ts`（3 方）、`TelemetrySidebar.tsx` 与 `App.tsx`（各 2 方）、引擎 / 航线层（2 方）、主规格归档写入处产生 6 处以上交叉写入，故采用「厚基座 + 冻结共享文件 + 白名单隔离」
+- OpenSpec：`shared-mission-foundation` 按 proposal → design → specs → tasks → 实施 → 验收执行，归档后新增主规格 `openspec/specs/mission-economy/spec.md`（6 项要求）
+- 共享层：`src/store/missionStatsStore.ts` 模块级 store（订阅、命令、`localStorage` 持久化、`arrivalSeq` 去重、按城市行为分派）；`src/store/missionStats.ts` 扩展 `applyResupply` / `applyManualDelivery` / `applyCollection` / `yieldMultiplier` / 序列化；`src/globe/cityBehavior.ts` 判定东京为 `collect`
+- 事件层：`Flight` 新增 `arrivalSeq`，`RadarEvents.arrived` 改收 `ArrivalEvent`；引擎 `drop` 带 `kind` 并按行为调用 `drawDrop` / `drawCollect`；`App.tsx` 接入 `noteArrival`；遥测栏改为订阅共享 store
+- 文案层：一次性加齐四方向所需中英文案键，预置 8 个中国城市（`CAN`/`SZX`/`CTU`/`HGH`/`XIY`/`CKG`/`WUH`/`NKG`）的中英文案，并把 `TPE` 的英文 country 与中文侧「中国台湾」保持一致；`routeModes` 改为由 `routeCitiesByMode` 键派生，`FlightManifest` 选项按模式数渲染
+- 验证：28 个测试文件、113 项全部通过；`npm run build`、`npm run test:e2e`（5 个场景）、`openspec validate --all --strict`（11 项）全部通过；浏览器核对默认中文、`2,418,920,410` / `94%`、证书与影片预览、飞行清单 3 模式 27 航点、无脚本错误、无 React key 警告
+- 提交：`527ffb2` — `Establish the shared mission economy foundation for parallel changes`
+
+### 后续四个并行方向的冻结文件与白名单（必须遵守）
+
+冻结（子 Agent 禁止写入）：`src/content.ts`、`src/i18n/zh.ts`、`src/i18n/messages.ts`、`src/store/missionStats.ts`、`src/store/missionStatsStore.ts`、`src/globe/cityBehavior.ts`、`src/globe/flightArcs.ts`、`src/globe/radarGlobeEngine.ts`、`src/globe/routeMode.ts`、`src/App.tsx`、`src/components/GlobeCanvas.tsx`、`src/components/FlightManifest.tsx`、`openspec/specs/**`、`tests/e2e/**`、`package.json`、项目文档。
+
+| 变更 | 独占白名单 |
+|---|---|
+| `ingot-reserve-commands` | `src/components/TelemetrySidebar.tsx`、`src/components/CommandHeader.tsx`、其专属新测试 |
+| `tokyo-collection` | `src/globe/beacons.ts`、其专属新测试 |
+| `china-route-favor` | `src/data/worldCities.ts`、其专属新测试 |
+| `share-poster-and-film` | `src/exporters/poster.ts`（新）、`src/components/ExportModal.tsx`、`src/exporters/exportRadar.ts`、`src/exporters/certificate.ts`、`src/components/export.css`、其专属新测试 |
+
+每个子变更 MUST 新建自己的 OpenSpec 变更目录、完成 proposal / design / specs / tasks、`--strict` 校验与实施；MUST NOT 执行 `openspec archive`、`git commit` / `push`、或写入冻结文件与其他变更目录；归档由协调者串行执行。
 - 未执行：推送、Git 配置修改、草稿持久化、后端或真实航班数据
 
 ---

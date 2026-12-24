@@ -73,7 +73,7 @@ npm run build    # 生产构建到 dist/
 npm run preview  # 预览构建结果
 ```
 
-仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 25 个测试文件、94 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
+仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 28 个测试文件、113 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
 
 ---
 
@@ -173,8 +173,9 @@ index.html
 | 内容层 | `src/content.ts` | 文案、默认任务、城市名/国家/问候/天气、导出画稿文字 |
 | 数据层 | `src/data/worldCities.ts` | 城市坐标、航线集合、可选城市、自定义城市工厂 |
 | 状态层 | `src/store/flightStore.ts` | 读写 `#gift=`、默认优先站、复制链接 |
-| 遥测层 | `src/store/telemetry.ts` | 把飞行帧换算成 HUD 读数 |
-| 引擎层 | `src/globe/*` | 地球、航线、财神飞行形象、信标、机位、拾取 |
+| 遥测层 | `src/store/telemetry.ts` | 把飞行帧换算成 HUD 读数，`instruments(frame, stats?)` 向后兼容 |
+| 任务经济层 | `src/store/missionStats.ts`、`src/store/missionStatsStore.ts` | 事件驱动的元宝计数 / 储备纯函数、模块级 store、持久化与命令入口 |
+| 引擎层 | `src/globe/*` | 地球、航线、财神飞行形象、信标、机位、拾取；`cityBehavior.ts` 判定投放 / 收取 |
 | 音频层 | `src/audio/nyeVoices.ts`、`src/audio/radarAudio.ts` | 除夕锣鼓 / 鞭炮音色描述，并提供录音音轨 |
 | 导出层 | `src/exporters/*` | 证书与影片 |
 | 界面层 | `src/components/*` + `App.tsx` | 布局、弹窗、交互编排 |
@@ -186,8 +187,8 @@ index.html
 3. `document.title` 取 `content.command.title`
 4. `App` 调用 `readPriority()`：有合法 `#gift=` 则还原任务，否则用默认欧阳 / 上海
 5. `GlobeCanvas` 创建 `RadarGlobeEngine`，进入动画循环
-6. 引擎每帧推进财神飞行形象、更新相机、绘制地球与叠加层，并大约每 100ms 回传一次遥测帧
-7. `instruments()` 把飞行帧转成元宝数、马赫、高度、ETA、经纬度
+6. 引擎每帧推进财神飞行形象、更新相机、绘制地球与叠加层，并大约每 100ms 回传一次遥测帧；跨弧段时发出带 `arrivalSeq` 与 `kind` 的到达事件
+7. `instruments()` 把飞行帧转成马赫、高度、ETA、经纬度；已派送元宝与储备由共享 store 提供，并按到达序号去重
 
 ### 4.3 地球渲染管线
 
@@ -374,18 +375,19 @@ index.html
 
 - 标题 `Flight Telemetry` + `ONLINE`
 - Canvas2D CRT 雷达屏：默认东亚岸线，可切换距离档 `500 / 1000 / 2000 NM` 与扇区 `东亚 / 北大西洋 / 全球`；保留距离圈、中英方位、扫描光束、空域回波点与约 40fps
-- `已派送元宝`：从 `2,418,920,410` 起持续跳动
+- `已派送元宝`：从 `2,418,920,410` 基准起，由真实飞抵事件累加确定性增量
 - `速度`：约 8.42 Mach，带轻微波动
 - `高度`：约 32,480 ft，带轻微波动
-- `金元宝储备`：从 94% 起随任务时间缓慢下降
+- `金元宝储备`：从 94% 起，每次派送按增量扣减，可由补充储备命令回升
+- 最近 3 条派送记录与飞抵 `+XX,XXX` 脉冲；收取城市记录带「收取」标记
 - `Next Waypoint` + `ETA`，点击可追踪下一站
 - `Priority Stop` 卡：城市 · 收礼人，旁边可复制任务链接
 - `Flight Manifest`：打开航线清单
 - 页脚模板署名已移除
 
-这些读数由本地公式模拟，不接真实航班或礼物数据。
+元宝计数与储备由 `src/store/missionStatsStore.ts` 的模块级 store 驱动，持久化在独立 `localStorage` 键；飞抵由 `Flight.arrivalSeq` 显式序号去重，`cityBehavior()` 判定投放或收取。其余仪表仍由本地公式模拟，不接真实航班或礼物数据。
 
-模拟公式（`src/store/telemetry.ts`）：
+兼容公式（`src/store/telemetry.ts`，未传 `stats` 时）：
 
 - 礼物数：`2418920410 + t * 32746 + 1403 * sin(t / 2)`
 - 马赫：`8.42 + 0.14 * sin(t * 0.42) + 0.03 * sin(t * 1.65)`
