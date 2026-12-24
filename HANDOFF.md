@@ -5,7 +5,7 @@
 - 文档日期：2026-12-24
 - 仓库路径：`/Users/ouyangding/Downloads/santa-global-flight-radar-command`
 - 当前分支：`feat/god-of-wealth-flight`
-- 基线提交：`b23d09e...`（前序 `00099d9`、`02cee6e`、`527ffb2`、`377265a`、`861d3ac`、`870f286`、`8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
+- 基线提交：`0c88e20...`（前序 `b23d09e`、`00099d9`、`02cee6e`、`527ffb2`、`377265a`、`861d3ac`、`870f286`、`8c5b2f8`、`e36583e`、`24e016f`、`c0752e92bdd2f6c5a0302380076958b9b0c07c8e`）
 - 工作区：干净；本轮并行迭代的实现、测试、文档与 OpenSpec 归档均已提交
 - 已归档 OpenSpec 变更：
   - `chuxi-visual-polish` → `openspec/changes/archive/2026-12-24-chuxi-visual-polish/`
@@ -476,3 +476,4 @@ npm run preview
 - 验证：`npm test` 39 文件 176 项、`npm run build`、`npm run test:e2e`（5 场景含新增 `manifest` / `auto-focus` 步骤）、`openspec validate --all --strict` 全绿
 - 浏览器核对：两读数初始 `2,418,920,410` / `0`；6x 飞抵上海后追焦按钮选中、中国投放 `+75,188` 更新至 `2,418,995,598`、储备 94 → 84、最近派送显示「上海 投放 +75,188」；飞行清单四模式 40 / 20 / 20 / 12；390px 无横向溢出；无脚本错误
 - 未验证项：离开中国区域后的自动恢复需长时间飞离东亚，浏览器未实机等待，由 `autoFocus.test.ts` 状态机用例覆盖
+- 归档提交：`0c88e20` — `Archive the China focus, collection and city expansion change`
