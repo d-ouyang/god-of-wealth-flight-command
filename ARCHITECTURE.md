@@ -19,7 +19,7 @@
 - 右侧航天测控风格遥测 HUD 与 CRT 雷达屏
 - 可定制的金色优先停靠站
 - 可分享的 `#gift=` 任务链接
-- 除夕官方证书 PNG 与 20 秒财神巡航 WebM
+- 除夕官方证书 PNG、20 秒财神巡航 WebM 与竖版分享海报
 
 产品气质仍是「复古航天测控中心」：深空底、荧光绿雷达、金色城市灯火。可见文案、飞行形象和品牌图标已完成除夕财神主题；飞行形象为本地透明底的红袍财神踩金元宝素材 `src/assets/caishen-flight.png`，当前尺寸 309×320、约 137KB。
 
@@ -73,7 +73,7 @@ npm run build    # 生产构建到 dist/
 npm run preview  # 预览构建结果
 ```
 
-仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 28 个测试文件、113 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
+仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 36 个测试文件、158 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
 
 ---
 
@@ -99,7 +99,7 @@ santa-global-flight-radar-command/
     ├── content.ts                  全部界面文案、默认任务、城市问候与天气
     ├── style.css                   主布局、HUD、响应式
     ├── data/
-    │   └── worldCities.ts          默认 27 航点、三套路线模式、60 可选城市
+    │   └── worldCities.ts          默认 32 航点、四套路线模式（含中国眷顾线）、8 个新增中国城市
     ├── globe/
     │   ├── radarGlobeEngine.ts     地球引擎：循环、机位、拾取、缩放、录像合成
     │   ├── scene.ts                WebGL2 场景 / Canvas2D 降级
@@ -119,19 +119,22 @@ santa-global-flight-radar-command/
     │   └── radarAudio.ts           除夕锣鼓 / 鞭炮播放器与录音音轨
     ├── store/
     │   ├── flightStore.ts          默认任务、#gift= 编解码、复制链接
-    │   └── telemetry.ts            礼物数、马赫、高度、ETA、经纬度格式化
+    │   ├── telemetry.ts            HUD 读数格式化（元宝数由共享 store 提供）
+    │   ├── missionStats.ts          事件驱动元宝经济纯函数
+    │   └── missionStatsStore.ts     模块级 store、持久化与命令入口
     ├── exporters/
-    │   ├── certificate.ts          2x 飞行放行证书画稿
+    │   ├── certificate.ts          2x 飞行放行证书画稿（含遥测摘要）
+    │   ├── poster.ts               1080×1920 竖版分享海报
     │   └── exportRadar.ts          PNG 下载、影片预览、20 秒 WebM 录制
     └── components/
-        ├── CommandHeader.tsx       顶栏与机位按钮
+        ├── CommandHeader.tsx       顶栏、机位按钮与键盘快捷键
         ├── GlobeCanvas.tsx         地球画布与舞台叠加控件
         ├── TelemetrySidebar.tsx    右侧/底部遥测 HUD
         ├── CrtRadarScope.tsx       Canvas2D CRT 雷达屏
         ├── CityInfo.tsx            城市详情卡
         ├── FlightManifest.tsx      飞行清单抽屉
         ├── PriorityStopModal.tsx   优先停靠规划器
-        ├── ExportModal.tsx         证书与影片导出弹窗
+        ├── ExportModal.tsx         证书 / 影片 / 分享海报三页签弹窗
         ├── PlannerDialog.tsx       通用弹窗/抽屉壳
         ├── planner.css
         └── export.css
@@ -149,7 +152,7 @@ santa-global-flight-radar-command/
 index.html
   └─ main.tsx                 字体 + 标题 + 挂载
        └─ App.tsx             UI 状态与业务流程
-            ├─ CommandHeader  机位 / 速度 / 音效 / 规划 / 导出
+            ├─ CommandHeader  机位 / 速度 / 音效 / 规划 / 导出 / 快捷键
             ├─ GlobeCanvas    创建并持有 RadarGlobeEngine
             │    └─ RadarGlobeEngine
             │         ├─ RadarScene          WebGL 地球或 Canvas 降级
@@ -177,7 +180,7 @@ index.html
 | 任务经济层 | `src/store/missionStats.ts`、`src/store/missionStatsStore.ts` | 事件驱动的元宝计数 / 储备纯函数、模块级 store、持久化与命令入口 |
 | 引擎层 | `src/globe/*` | 地球、航线、财神飞行形象、信标、机位、拾取；`cityBehavior.ts` 判定投放 / 收取 |
 | 音频层 | `src/audio/nyeVoices.ts`、`src/audio/radarAudio.ts` | 除夕锣鼓 / 鞭炮音色描述，并提供录音音轨 |
-| 导出层 | `src/exporters/*` | 证书与影片 |
+| 导出层 | `src/exporters/*` | 证书、影片与竖版分享海报 |
 | 界面层 | `src/components/*` + `App.tsx` | 布局、弹窗、交互编排 |
 
 ### 4.2 启动流程
@@ -212,7 +215,7 @@ index.html
 `Flight` 负责闭环航线：
 
 - 基础航线是 20 个 `routeCities`
-- 默认路线按 `routeMode.ts` 的模式选择：全球巡游 27 城、东亚除夕线 12 城、精简 12 城；也可在 `CityInfo` 中「设为下一站」插入临时锚点
+- 默认路线按 `routeMode.ts` 的模式选择（模式列表由 `routeCitiesByMode` 键派生）：全球巡游 32 城、东亚除夕线 14 城、精简 12 城、中国眷顾线 12 城；也可在 `CityInfo` 中「设为下一站」插入临时锚点
 - 若优先城市已在当前路线中，只替换该城数据；否则按「插入后绕行最短」选插入点
 - 不再为默认优先站保留 Toronto 的大西洋进近特例
 - 每段航线是抬升的大圆 Catmull-Rom 样条
@@ -278,8 +281,9 @@ index.html
 - 4 个机位：全球轨道 / 财神追焦 / 中天视角 / 优先停靠
 - 飞行速度：`1x` / `3x` / `6x`
 - 音效开关：默认静音，首次打开才创建 `AudioContext`
+- 键盘快捷键：1-4 切机位、`+` / `-` 调速、`S` 音效开关、`E` 导出；输入框 / 组合键 / IME 状态下不触发
 - `Schedule City`：打开优先停靠规划器
-- `Export`：打开证书与影片导出
+- `Export`：打开证书、影片与分享海报导出
 - 桌面单行约 50px
 - 宽度 ≤ 800px：品牌缩短，机位条改到地球底部，未选中机位只显示图标
 
@@ -328,10 +332,10 @@ index.html
 - 飞行形象旁显示「财神-01」或 `God of Wealth-01`
 - 沿抬升大圆航线飞行，带金色星尘尾迹
 - 飞抵城市时出现金色涟漪环和下落小礼物，并播放铃声
-- 默认 27 城闭环（全球巡游模式），东亚段加密；三种航线模式可在飞行清单切换
+- 默认 32 城闭环（全球巡游模式），东亚与中国城市加密；四种航线模式可在飞行清单切换；东京为收取航点，飞抵时出现向心收拢涟漪而非投放涟漪
 - 锁定新城市或「设为下一站」后从当前位置改航
 
-默认 27 航点（原 20 城基础）：
+基础 20 城（现默认 32 城，完整站点与坐标见 `src/data/worldCities.ts` 的 `routeCities`；下表保留原始基础航点）：
 
 | 顺序 | 代码 | 城市 | 坐标 |
 |---|---|---|---|
@@ -380,6 +384,8 @@ index.html
 - `高度`：约 32,480 ft，带轻微波动
 - `金元宝储备`：从 94% 起，每次派送按增量扣减，可由补充储备命令回升
 - 最近 3 条派送记录与飞抵 `+XX,XXX` 脉冲；收取城市记录带「收取」标记
+- 命令区：「添元宝」（每次 +5%、上限 100%、2s 冷却）与「立即投放」（对下一航点派送）；储备偏低时给出提示
+- 已发放计数变化时约 600ms 补间滚动，减少动效下直接跳变
 - `Next Waypoint` + `ETA`，点击可追踪下一站
 - `Priority Stop` 卡：城市 · 收礼人，旁边可复制任务链接
 - `Flight Manifest`：打开航线清单
@@ -453,23 +459,29 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 ### 5.10 导出
 
-弹窗两个页签。
+弹窗三个页签：飞行证书、财神巡航、分享海报。
 
 飞行证书 PNG：
 
 - 预览即最终画稿
 - 2× 分辨率，2400×1600
-- 内容：指挥中心名、飞行放行、收礼人、优先城市、经纬度、礼物、金色印章、财神签名；中英文案随界面语言切换
+- 内容：指挥中心名、飞行放行、收礼人、优先城市、经纬度、礼物、金色印章、财神签名，以及底部一行共享 store 遥测摘要（已派送元宝、储备、最近派送数）；中英文案随界面语言切换
 - 文件名：中文 `除夕官方证书-{收礼人}.png`，英文 `New-Years-Eve-Certificate-{收礼人}.png`
 
 财神巡航影片 WebM：
 
-- 实时预览地球画面，叠加指挥中心名、LIVE、优先城市与收礼人
+- 实时预览地球画面，叠加指挥中心名、LIVE、优先城市、收礼人、下一站 / ETA 与已派送元宝
 - 录制约 20 秒、60fps、约 6 Mbps
 - 有进度条，可取消
 - 录完可回放、重录、下载
 - 浏览器不支持 `MediaRecorder` 时仍可导出证书
 - 文件名：中文 `财神巡航-{收礼人}.webm`，英文 `God-of-Wealth-Cruise-{收礼人}.webm`
+
+分享海报 PNG：
+
+- 纯 Canvas 竖版 1080×1920，暖金 / 暗红 / 象牙白，含祝福语、优先城市、收礼人、已派送元宝、储备与最近派送
+- 遥测数据订阅共享 store 实时重绘；支持下载与复制到剪贴板（不支持时隐藏复制按钮）
+- 文件名：中文 `财神海报-{收礼人}.png`，英文 `God-of-Wealth-Poster-{收礼人}.png`
 
 ### 5.11 降级、性能与无障碍
 
@@ -509,7 +521,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 品牌图标 | `gold-ingot.svg`，`index.html` favicon | 金元宝图形 |
 | 全部按钮、HUD、弹窗、证书、影片叠字 | `src/content.ts`、`src/i18n/zh.ts` | 中英两套文案 |
 | 城市英文名、国家、问候、天气 | `src/content.ts` → `cityContent` | 61 条城市内容 |
-| 航线顺序与坐标 | `src/data/worldCities.ts` → `routeCities` / `routeCitiesByMode`、`src/globe/routeMode.ts` | 默认 27 航点，三模式 + 下一站覆盖 |
+| 航线顺序与坐标 | `src/data/worldCities.ts` → `routeCities` / `routeCitiesByMode`、`src/globe/routeMode.ts` | 默认 32 航点，四模式（含中国眷顾线）+ 下一站覆盖 |
 | 可选城市列表 | `src/data/worldCities.ts` → `selectableCities` | 60 座 |
 | 证书文件名、影片文件名 | `src/content.ts` → `exportContent` | `New-Years-Eve-Certificate` / `God-of-Wealth-Cruise` |
 | 证书画面文字 | `src/content.ts` → `exportContent.artwork` | Flight Clearance、CLEARED、NEW YEAR'S EVE 等 |
@@ -541,6 +553,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 财神飞行形象 | `src/assets/caishen-flight.png`（309×320，约 137KB）、`src/globe/flightSprite.ts`（绘制盒 56×58） |
 | 雷达屏外观 | `src/components/CrtRadarScope.tsx` |
 | 证书版式 | `src/exporters/certificate.ts` |
+| 竖版海报 | `src/exporters/poster.ts` |
 | 影片时长与码率 | `src/exporters/exportRadar.ts`：20 秒、60fps、6 Mbps |
 | 模拟遥测节奏 | `src/store/telemetry.ts` |
 | 飞行速度档 | `CommandHeader.tsx`：`1 / 3 / 6` |
@@ -654,7 +667,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 2. 财神飞行形象、尾迹、空投涟漪、4 机位
 3. HUD、CRT 雷达、元宝计数、马赫 / 高度 / ETA / 金元宝储备、飞行清单
 4. 定制城市与 `#gift=` 分享
-5. 程序化音效、证书 PNG、20 秒 WebM
+5. 程序化音效、证书 PNG、竖版海报、20 秒 WebM
 
 实现中额外还有：城市详情卡、飞行清单抽屉、缩放控件、任务耗时、移动端折叠 HUD、WebGL 降级、复制失败兜底。
 

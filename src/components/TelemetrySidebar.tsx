@@ -18,12 +18,15 @@ import { localizeCity } from '../data/worldCities'
 import type { Priority } from '../store/flightStore'
 import {
   recentDeliveries,
+  reserveLowThreshold,
   type DeliveryRecord,
   type MissionStats,
 } from '../store/missionStats'
 import {
   getMissionStats,
+  manualDeliver,
   noteArrival,
+  resupply,
   subscribeMissionStats,
 } from '../store/missionStatsStore'
 import { instruments, type Readout } from '../store/telemetry'
@@ -42,6 +45,57 @@ type HUDProps = {
 
 type Pulse = { amount: number; id: number }
 
+const resupplyCooldownMs = 2000
+const giftsTweenMs = 600
+
+const commandStyle: React.CSSProperties = {
+  flex: '1 1 auto',
+  minWidth: 96,
+  padding: '7px 10px',
+  border: '1px solid #34506a',
+  borderRadius: 5,
+  background: '#12283c',
+  color: '#deecfc',
+  font: '600 11px/1.3 var(--mono)',
+  letterSpacing: '0.02em',
+  textAlign: 'center',
+  transition: 'none',
+}
+
+const statusStyle: React.CSSProperties = {
+  font: '500 11px/1.4 var(--mono)',
+  letterSpacing: '0.02em',
+}
+
+/** Reveals small increments on top of the multi-billion gift counter. */
+function useTweenedGifts(target: number, reduced: boolean) {
+  const [display, setDisplay] = useState(target)
+  const current = useRef(target)
+  const frame = useRef(0)
+
+  useEffect(() => {
+    cancelAnimationFrame(frame.current)
+    if (reduced || current.current === target) {
+      current.current = target
+      setDisplay(target)
+      return
+    }
+    const from = current.current
+    const start = performance.now()
+    const tweenStep = (now: number) => {
+      const progress = Math.min(1, Math.max(0, (now - start) / giftsTweenMs))
+      const value = Math.round(from + (target - from) * progress)
+      current.current = value
+      setDisplay(value)
+      if (progress < 1) frame.current = requestAnimationFrame(tweenStep)
+    }
+    frame.current = requestAnimationFrame(tweenStep)
+    return () => cancelAnimationFrame(frame.current)
+  }, [target, reduced])
+
+  return display
+}
+
 export function TelemetrySidebar({
   priority,
   frame,
@@ -54,6 +108,8 @@ export function TelemetrySidebar({
   const [collapsed, collapse] = useState(false)
   const [stats, setStats] = useState<MissionStats>(getMissionStats)
   const [pulse, setPulse] = useState<Pulse | null>(null)
+  const [cooling, setCooling] = useState(false)
+  const [resupplied, setResupplied] = useState(false)
   const lastDelivery = useRef<DeliveryRecord | null>(null)
   const pulseId = useRef(0)
   const { locale, messages } = useLocale()
@@ -82,8 +138,30 @@ export function TelemetrySidebar({
     return () => window.clearTimeout(timeout)
   }, [pulse])
 
+  useEffect(() => {
+    if (!cooling) return
+    const timeout = window.setTimeout(() => {
+      setCooling(false)
+      setResupplied(false)
+    }, resupplyCooldownMs)
+    return () => window.clearTimeout(timeout)
+  }, [cooling])
+
   const t = instruments(frame, stats)
+  const displayGifts = useTweenedGifts(stats.gifts, reduced)
+  const giftsText = reduced ? t.gifts : displayGifts.toLocaleString('en-US')
   const deliveries = recentDeliveries(stats)
+  const reserveFull = stats.reserve >= 100
+  const reserveLow = stats.reserve < reserveLowThreshold
+  const resupplyLabel = reserveFull ? h.reserveFull : cooling ? h.cooldown : h.resupply
+  const resupplyTitle = reserveFull ? h.reserveFull : cooling ? h.cooldown : h.resupplyHint
+  const statusText = resupplied ? h.resupplied : reserveFull ? h.reserveFull : ''
+  const onResupply = () => {
+    if (reserveFull || cooling) return
+    resupply()
+    setResupplied(true)
+    setCooling(true)
+  }
   const nextCity = localizeCity(frame.next, locale)
   const priorityCity = localizeCity(priority.city, locale)
   return (
@@ -116,7 +194,7 @@ export function TelemetrySidebar({
             {h.gifts}
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <strong>{t.gifts}</strong>
+            <strong>{giftsText}</strong>
             {pulse && (
               <span
                 data-testid="delivery-pulse"
@@ -171,6 +249,49 @@ export function TelemetrySidebar({
           >
             <div style={{ width: t.reserve + '%' }} />
           </div>
+          <div
+            className="reserve-commands"
+            style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 12 }}
+          >
+            <button
+              type="button"
+              data-testid="resupply-command"
+              aria-label={resupplyLabel}
+              title={resupplyTitle}
+              disabled={reserveFull || cooling}
+              onClick={onResupply}
+              style={commandStyle}
+            >
+              {cooling ? h.cooldown : h.resupply}
+            </button>
+            <button
+              type="button"
+              data-testid="manual-deliver-command"
+              aria-label={h.manualDeliverHint}
+              title={h.manualDeliverHint}
+              onClick={() => manualDeliver(frame.next, priority.city)}
+              style={commandStyle}
+            >
+              {h.manualDeliver}
+            </button>
+          </div>
+          {(statusText || reserveLow) && (
+            <div
+              style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 8 }}
+              aria-live="polite"
+            >
+              {reserveLow && (
+                <span data-testid="reserve-low" style={{ ...statusStyle, color: '#ffb27a' }}>
+                  {h.reserveLow}
+                </span>
+              )}
+              {statusText && (
+                <span data-testid="resupply-status" style={{ ...statusStyle, color: '#ffd166' }}>
+                  {statusText}
+                </span>
+              )}
+            </div>
+          )}
           {deliveries.length > 0 && (
             <section
               className="recent-deliveries"

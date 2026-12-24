@@ -3,6 +3,8 @@ import type { Locale } from '../i18n/locale'
 import { getMessages } from '../i18n/messages'
 import { localizeCity } from '../data/worldCities'
 import { wrapCertificateText } from '../globe/canvasTextFit'
+import { recentDeliveries, type MissionStats } from '../store/missionStats'
+import { getMissionStats } from '../store/missionStatsStore'
 const ink = '#122e46'
 const gold = '#ab792e'
 const red = '#a2313d'
@@ -160,8 +162,14 @@ export function coordinates(lat: number, lng: number) {
 }
 
 /** The preview uses the same full resolution artwork as the saved file. */
-export function drawCertificate(canvas: HTMLCanvasElement, priority: Priority, locale: Locale = 'en') {
-  const words = getMessages(locale).exportContent.artwork
+export function drawCertificate(
+  canvas: HTMLCanvasElement,
+  priority: Priority,
+  locale: Locale = 'en',
+  stats: MissionStats = getMissionStats(),
+) {
+  const copy = getMessages(locale).exportContent
+  const words = copy.artwork
   const city = localizeCity(priority.city, locale)
   const display = locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"Space Grotesk", sans-serif'
   const body = locale === 'zh' ? '"Noto Sans SC", sans-serif' : '"Inter", sans-serif'
@@ -225,4 +233,13 @@ export function drawCertificate(canvas: HTMLCanvasElement, priority: Priority, l
   for (const x of [285, 912]) line(ctx, x - 147, 683, x + 147, 683, gold, 1.2)
   label(words.id + '  /  ' + priority.city.code, 285, 706, '600 15px ' + mono, ink, 320, 3)
   label(words.signed, 912, 706, '600 15px ' + mono, ink, 320, 3)
+  const telemetry = recentDeliveries(stats)
+  const summary = [
+    copy.statsGifts + ' ' + stats.gifts.toLocaleString('en-US'),
+    copy.statsReserve + ' ' + stats.reserve + '%',
+    copy.statsRecent + ' ' + telemetry.length,
+  ]
+  summary.forEach((text, index) =>
+    label(text, 230 + index * 370, 742, '600 14px ' + (locale === 'zh' ? body : mono), '#896026', 370, 1),
+  )
 }

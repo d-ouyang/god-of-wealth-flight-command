@@ -270,17 +270,25 @@ export function pickBeacon(
   }
   return null
 }
-/** Collection counterpart of drawDrop; the collection change owns its final animation. */
+/** Inward counterpart of drawDrop: contracting rings gather ingots back to the city. */
 export function drawCollect(ctx: CanvasRenderingContext2D, point: Point, age: number) {
   if (age < 0 || age > 3 || point.z < 0) return
   ctx.save()
+  const ringColors = ['#FBBF24', '#8C2F39', '#C8922A']
   for (let j = 0; j < 3; j++) {
     const a = (age - j * 0.3) / 2
     if (a < 0 || a > 1) continue
-    ctx.globalAlpha = (1 - a) * 0.9
-    ctx.lineWidth = 2
-    ctx.strokeStyle = '#ffd166'
-    round(ctx, point.x, point.y, 4 + 48 * a, false)
+    const radius = 5 + 47 * (1 - a)
+    ctx.globalAlpha = 0.35 + 0.6 * a
+    ctx.lineWidth = 1.2 + 1.8 * a
+    ctx.strokeStyle = ringColors[j]
+    round(ctx, point.x, point.y, radius, false)
+    ctx.fillStyle = '#F5C451'
+    const seed = radius * 0.72
+    for (let k = 0; k < 3; k++) {
+      const angle = (k / 3) * TAU + j * 0.4
+      star(ctx, point.x + Math.cos(angle) * seed, point.y + Math.sin(angle) * seed, 1.6 + 1.4 * a)
+    }
   }
   ctx.restore()
 }

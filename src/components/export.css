@@ -14,7 +14,7 @@
 
 .rf-choice {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   border: 1px solid #20354a;
   border-radius: 8px;
@@ -83,6 +83,25 @@
   height: 100%;
   display: block;
   object-fit: contain;
+}
+
+.rf-art.rf-poster {
+  aspect-ratio: 9 / 16;
+  max-height: min(58dvh, 520px);
+  width: 100%;
+}
+
+.rf-poster-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-width: 0;
+}
+
+.rf-content .rf-poster-actions .rf-action,
+.rf-content .rf-poster-actions .rf-repeat {
+  padding: 0 14px;
 }
 
 .rf-film-info p {
@@ -187,7 +206,14 @@
   }
   .rf-choice button {
     gap: 5px;
-    font-size: 11.5px;
+    font-size: 11px;
+    padding: 8px 2px;
+    min-height: 38px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .rf-choice button svg {
+    display: none;
   }
   .rf-footer {
     flex-direction: column;
@@ -199,11 +225,24 @@
   }
   .rf-content .rf-info {
     font-size: 10px;
+    white-space: normal;
+  }
+  .rf-content .rf-poster-actions {
+    width: 100%;
+  }
+  .rf-content .rf-poster-actions .rf-action,
+  .rf-content .rf-poster-actions .rf-repeat {
+    flex: 1;
+    min-width: 0;
   }
   .rf-content .rf-video {
     aspect-ratio: 1;
     max-height: min(38dvh, 335px);
     width: 100%;
+  }
+  .rf-content .rf-poster {
+    aspect-ratio: 9 / 16;
+    max-height: min(46dvh, 420px);
   }
 }
 @media (max-width: 350px) {

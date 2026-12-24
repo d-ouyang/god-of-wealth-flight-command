@@ -48,6 +48,14 @@ const coordinates: Partial<Record<keyof typeof cityContent, readonly [number, nu
   MNL: [14.5995, 120.9842],
   JKT: [-6.2088, 106.8456],
   MEL: [-37.8136, 144.9631],
+  CAN: [23.1291, 113.2644],
+  SZX: [22.5431, 114.0579],
+  CTU: [30.5728, 104.0668],
+  HGH: [30.2741, 120.1551],
+  XIY: [34.3416, 108.9398],
+  CKG: [29.563, 106.5516],
+  WUH: [30.5928, 114.3055],
+  NKG: [32.0603, 118.7969],
 }
 
 function routeCity(code: keyof typeof cityContent): City {
@@ -62,22 +70,29 @@ function buildRoute(codes: (keyof typeof cityContent)[]): City[] {
 
 export const routeCities: City[] = buildRoute([
   'NYC', 'LON', 'REK', 'OSL', 'PAR', 'IST', 'CAI', 'CPT', 'DXB',
-  'BOM', 'DEL', 'BKK', 'SIN', 'SYD', 'TPE', 'HKG', 'SHA', 'PEK',
-  'SEL', 'TYO', 'ANC', 'YVR', 'LAX', 'MEX', 'BUE', 'SAO', 'CHI',
+  'BOM', 'DEL', 'BKK', 'SIN', 'SYD', 'TPE', 'HKG', 'CAN', 'SZX',
+  'HGH', 'SHA', 'NKG', 'XIY', 'PEK', 'SEL', 'TYO', 'ANC', 'YVR',
+  'LAX', 'MEX', 'BUE', 'SAO', 'CHI',
 ])
 
 export const eastAsiaCities: City[] = buildRoute([
-  'SHA', 'PEK', 'SEL', 'TYO', 'TPE', 'HKG', 'MNL', 'BKK', 'SIN', 'JKT', 'SYD', 'MEL',
+  'SHA', 'HGH', 'PEK', 'SEL', 'TYO', 'TPE', 'HKG', 'CAN', 'MNL', 'BKK', 'SIN', 'JKT', 'SYD', 'MEL',
 ])
 
 export const expressCities: City[] = buildRoute([
   'NYC', 'LON', 'PAR', 'CAI', 'DXB', 'BOM', 'SIN', 'SHA', 'TYO', 'SYD', 'LAX', 'SAO',
 ])
 
+// 华北 → 华东 → 华中 → 东南 → 华南 → 西部 → 西北：只经停中国城市
+export const chinaFocusCities: City[] = buildRoute([
+  'PEK', 'NKG', 'SHA', 'HGH', 'WUH', 'TPE', 'HKG', 'SZX', 'CAN', 'CKG', 'CTU', 'XIY',
+])
+
 export const routeCitiesByMode = {
   global: routeCities,
   'east-asia': eastAsiaCities,
   express: expressCities,
+  'china-focus': chinaFocusCities,
 }
 
 export const toronto = city('YYZ', 43.6532, -79.3832)
@@ -125,6 +140,9 @@ const extraSelectableCities: City[] = [
   city('WAW', 52.2297, 21.0122),
   city('WAS', 38.9072, -77.0369),
   city('ZRH', 47.3769, 8.5417),
+  routeCity('CTU'),
+  routeCity('CKG'),
+  routeCity('WUH'),
 ]
 
 export const selectableCities: City[] = [

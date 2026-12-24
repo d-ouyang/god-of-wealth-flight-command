@@ -15,7 +15,11 @@
   - `radar-interactive-controls` → `openspec/changes/archive/2026-12-24-radar-interactive-controls/`
   - `route-expansion-and-commands` → `openspec/changes/archive/2026-12-24-route-expansion-and-commands/`
   - `shared-mission-foundation` → `openspec/changes/archive/2026-12-24-shared-mission-foundation/`
-- 当前 OpenSpec 状态：无进行中的变更；主规格共 11 项（新增 `mission-economy`）；下一步按「本轮完成记录（四）」的四个并行方向新建正式变更
+  - `tokyo-collection` → `openspec/changes/archive/2026-12-24-tokyo-collection/`
+  - `ingot-reserve-commands` → `openspec/changes/archive/2026-12-24-ingot-reserve-commands/`
+  - `china-route-favor` → `openspec/changes/archive/2026-12-24-china-route-favor/`
+  - `share-poster-and-film` → `openspec/changes/archive/2026-12-24-share-poster-and-film/`
+- 当前 OpenSpec 状态：无进行中的变更；主规格共 13 项（新增 `collection-visual`、`share-poster`；`mission-economy`、`localized-export` 追加要求，`route-command` 修订 3 条要求）；下一轮范围待用户确认后新建正式变更
 - 远程仓库：无
 - 默认预览：`http://localhost:5173/`
 
@@ -42,8 +46,8 @@ git log -6 --oneline
 npm test
 ```
 
-4. 当前工作区测试结果为 28 个文件、113 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过；`openspec validate --all --strict` 为 11 项全部通过。
-5. 共享基座已完成并归档提交；下一轮四个方向按「本轮完成记录（四）」的白名单完全并行。后续新需求按第 6 条建立新的 OpenSpec 变更。
+4. 当前工作区测试结果为 36 个文件、158 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过；`openspec validate --all --strict` 为 13 项主规格全部通过。
+5. 共享基座与四个并行方向均已完成并归档；详见「本轮完成记录（四）」「本轮完成记录（五）」。后续新需求按第 6 条建立新的 OpenSpec 变更。
 6. 没有用户明确要求时，不要提交、不要推送、不要改 git config。本项目后续统一按完整 OpenSpec 流程执行：新需求先新建正式变更，完成 proposal / design / specs / tasks，再实施、验收并归档。若用户后来要求提交，再按仓库现有英文提交说明风格来写。
 
 `ARCHITECTURE.md`、`README.md`、`DESIGN.md`、`GLOSSARY.md` 已校正为当前财神除夕现状；`prompt.md` 保留历史原文，不代表当前产品目标。实现时以源码、主规格和本文件为准。
@@ -106,6 +110,18 @@ npm test
 每个子变更 MUST 新建自己的 OpenSpec 变更目录、完成 proposal / design / specs / tasks、`--strict` 校验与实施；MUST NOT 执行 `openspec archive`、`git commit` / `push`、或写入冻结文件与其他变更目录；归档由协调者串行执行。
 
 补充：`china-route-favor` 是唯一允许更新既有测试断言的方向（仅限上表列出的两个文件），因为 `global` 航线加密后硬编码的 27 城断言必然失效；其他方向 MUST 保证既有测试原样通过。`share-poster-and-film` MUST 保持 `downloadName()` 现有语义，不改 `src/exporters/filename.test.ts`，也不改录制时长常量。
+
+## 本轮完成记录（五）（2026-12-24）：四个并行方向
+
+- 执行方式：`shared-mission-foundation` 归档并提交后，四个方向各由一个子 Agent 严格按完整 OpenSpec 流程在自己独占白名单内实施，协调者统一复验并串行归档；并行期间冻结文件零改动，白名单两两不相交
+- `ingot-reserve-commands`：`TelemetrySidebar` 增加「添元宝」（+5%、上限 100、2s 冷却）、「立即投放」、低储备提示与约 600ms 计数补间；`CommandHeader` 增加 1-4 切机位、`+/-` 调速、`S` 音效、`E` 导出的键盘快捷键；`mission-economy` 主规格 +4 条要求
+- `tokyo-collection`：`beacons.ts` 的 `drawCollect` 改为 3 层暖金 / 暗红向心收拢涟漪（与投放涟漪方向相反），`drawDrop` 原样；新增主规格 `collection-visual`（3 条要求）
+- `china-route-favor`：默认 `global` 航线 27 → 32 城（东亚段插入 `CAN`/`SZX`/`HGH`/`NKG`/`XIY`），`eastAsiaCities` 12 → 14，新增 `china-focus` 中国眷顾线 12 站与 8 个中国城市坐标；`route-command` 主规格 +3 条要求并 MODIFIED 3 条旧要求（26–28 城 / 三模式 / 三英文选项 → 30–34 城 / 四模式 / 四英文选项）
+- `share-poster-and-film`：新增 `src/exporters/poster.ts` 竖版 1080×1920 纯 Canvas 分享海报、导出弹窗第三页签与复制海报、证书底部遥测摘要、影片叠字接入下一站 / ETA / 元宝计数、录制起止号角音效；新增主规格 `share-poster`（4 条要求），`localized-export` +3 条要求
+- 主规格维护：归档按 OpenSpec 提示忽略 delta Purpose，故协调者手工把 `route-command` 主规格的 `## Purpose` 与 requirement 标题中残留的「三种模式」同步为「四种模式（含中国眷顾线）」；主规格最终 13 项
+- 统一复验：36 个测试文件、158 项全部通过；`npm run build`、`npm run test:e2e`（5 个场景）、`openspec validate --all --strict`（归档后 13 项）全部通过
+- 浏览器统一核对：默认中文与 `2,418,920,410` / `94%`；「添元宝」94 → 99；「立即投放」使计数增长并写入 `god-of-wealth.mission-stats`；飞行清单 4 模式（含「中国眷顾线」）与 32 航点；快捷键 `E` 打开导出；三页签含「分享海报」且画稿 1080×1920、复制按钮存在；无脚本错误与 React key 警告
+- 全部 11 个已归档变更与 13 项主规格均为当前状态；未推送、未改 Git 配置
 - 未执行：推送、Git 配置修改、草稿持久化、后端或真实航班数据
 
 ---

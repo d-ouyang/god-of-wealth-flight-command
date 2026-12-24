@@ -3,6 +3,10 @@ import type { Locale } from '../i18n/locale'
 import { getMessages } from '../i18n/messages'
 import { exportContent } from '../content'
 import { localizeCity } from '../data/worldCities'
+import type { FlightFrame } from '../globe/flightArcs'
+import type { MissionStats } from '../store/missionStats'
+import { getMissionStats } from '../store/missionStatsStore'
+import { timer } from '../store/telemetry'
 import { coordinates } from './certificate'
 
 export { drawCertificate } from './certificate'
@@ -36,12 +40,15 @@ export function saveCertificate(canvas: HTMLCanvasElement, priority: Priority, l
   })
 }
 
+export type FilmOverlay = { frame?: FlightFrame | null; stats?: MissionStats }
+
 /** Composite the live flight feed and a small set of film-only instrument markings. */
 export function previewFilm(
   canvas: HTMLCanvasElement,
   feed: HTMLCanvasElement,
   priority: Priority,
   locale: Locale = 'en',
+  overlay: FilmOverlay = {},
 ) {
   const copy = getMessages(locale).exportContent
   const city = localizeCity(priority.city, locale)
@@ -88,6 +95,20 @@ export function previewFilm(
       copy.artwork.priority + '  /  ' + coordinates(priority.city.lat, priority.city.lng),
       inset,
       h - inset * 2.16,
+      w - 2 * inset,
+    )
+    const stats = overlay.stats ?? getMissionStats()
+    const next = localizeCity(overlay.frame?.next ?? priority.city, locale)
+    const eta = overlay.frame ? timer(Math.ceil(overlay.frame.eta)) : '00:00'
+    ctx.font = '600 ' + 14 * sz + 'px ' + mono
+    ctx.letterSpacing = 1 * sz + 'px'
+    ctx.fillStyle = '#fbbf24'
+    ctx.fillText('NEXT  ' + next.name + '   ·   ETA ' + eta, inset, h - inset * 3.3, w - 2 * inset)
+    ctx.fillStyle = '#edf6ff'
+    ctx.fillText(
+      copy.statsGifts + '  ' + stats.gifts.toLocaleString('en-US'),
+      inset,
+      h - inset * 2.8,
       w - 2 * inset,
     )
     ctx.fillStyle = '#edf6ff'

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Award, Check, Circle, Download, Film, RotateCcw, Square } from 'lucide-react'
+import { Award, Check, Circle, Copy, Download, Film, Image, RotateCcw, Square } from 'lucide-react'
 import type { Priority } from '../store/flightStore'
 import type { RadarAudio } from '../audio/radarAudio'
 import { useLocale } from '../i18n/LocaleContext'
@@ -12,8 +12,12 @@ import {
   saveCertificate,
   saveFile,
 } from '../exporters/exportRadar'
+import { drawPoster } from '../exporters/poster'
+import { subscribeMissionStats } from '../store/missionStatsStore'
 import { PlannerDialog } from './PlannerDialog'
 import './export.css'
+
+type ExportMode = 'certificate' | 'film' | 'poster'
 
 interface ExportProps {
   priority: Priority
@@ -22,20 +26,40 @@ interface ExportProps {
   audio: RadarAudio
 }
 
+function canCopyImage() {
+  return (
+    typeof navigator !== 'undefined' &&
+    typeof navigator.clipboard?.write === 'function' &&
+    typeof ClipboardItem !== 'undefined' &&
+    typeof HTMLCanvasElement.prototype.toBlob === 'function'
+  )
+}
+
+function canvasBlob(canvas: HTMLCanvasElement): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(
+      (blob) => (blob ? resolve(blob) : reject(new Error('empty canvas blob'))),
+      'image/png',
+    )
+  })
+}
+
 export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
   const { locale, messages } = useLocale()
   const copy = messages.exportContent
-  const [film, setFilm] = useState(false)
+  const [mode, setMode] = useState<ExportMode>('certificate')
   const [recording, setRecording] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
   const [elapsed, setElapsed] = useState(0)
   const [error, setError] = useState('')
+  const [copyState, setCopyState] = useState('')
   const [movie, setMovie] = useState<Blob | null>(null)
   const [filmURL, setFilmURL] = useState('')
   const art = useRef<HTMLCanvasElement>(null)
   const cancel = useRef<() => void>()
   const unavailable = !canvas ? copy.unavailable : !filmType() ? copy.unsupported : ''
+  const film = mode === 'film'
 
   useEffect(() => () => cancel.current?.(), [])
   useEffect(() => {
@@ -51,7 +75,7 @@ export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
   useLayoutEffect(() => {
     const target = art.current
     if (!target) return
-    if (!film) {
+    if (mode === 'certificate') {
       drawCertificate(target, priority, locale)
       let disposed = false
       void document.fonts.ready.then(() => {
@@ -61,13 +85,29 @@ export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
         disposed = true
       }
     }
+    if (mode === 'poster') {
+      const paint = () => drawPoster(target, priority, locale)
+      paint()
+      let disposed = false
+      void document.fonts.ready.then(() => {
+        if (!disposed) paint()
+      })
+      const unsubscribe = subscribeMissionStats(() => {
+        if (!disposed) paint()
+      })
+      return () => {
+        disposed = true
+        unsubscribe()
+      }
+    }
     if (canvas && !movie) return previewFilm(target, canvas, priority, locale)
-  }, [film, priority, canvas, movie, locale])
+  }, [mode, priority, canvas, movie, locale])
 
-  function changeMode(next: boolean) {
-    if (next === film) return
-    setFilm(next)
+  function changeMode(next: ExportMode) {
+    if (next === mode) return
+    setMode(next)
     setSaved(false)
+    setCopyState('')
     setError('')
     audio.chime()
   }
@@ -84,6 +124,37 @@ export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
       setError(copy.imageError)
     } finally {
       setSaving(false)
+    }
+  }
+
+  async function downloadPoster() {
+    if (!art.current || saving) return
+    setError('')
+    setCopyState('')
+    setSaving(true)
+    try {
+      const blob = await canvasBlob(art.current)
+      saveFile(blob, copy.posterFile, priority.recipient, 'png')
+      audio.chime()
+      setSaved(true)
+    } catch {
+      setError(copy.imageError)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  async function copyPoster() {
+    if (!art.current || !canCopyImage()) return
+    setError('')
+    setCopyState('')
+    try {
+      const blob = await canvasBlob(art.current)
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      audio.chime()
+      setCopyState(copy.imageCopied)
+    } catch {
+      setCopyState(copy.imageCopyFailed)
     }
   }
 
@@ -106,10 +177,12 @@ export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
           setRecording(false)
           setMovie(file)
           audio.chime()
+          audio.fanfare()
         },
         fail,
       })
       audio.bells()
+      audio.fanfare()
     } catch {
       fail()
     }
@@ -122,7 +195,7 @@ export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
     setElapsed(0)
   }
 
-  const info = film ? copy.videoInfo : copy.pngInfo
+  const info = film ? copy.videoInfo : mode === 'poster' ? copy.posterInfo : copy.pngInfo
   const message = error || (film && unavailable)
   return (
     <PlannerDialog
@@ -137,8 +210,8 @@ export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
         <div className="rf-choice">
           <button
             type="button"
-            aria-pressed={!film}
-            onClick={() => changeMode(false)}
+            aria-pressed={mode === 'certificate'}
+            onClick={() => changeMode('certificate')}
             disabled={recording || saving}
           >
             <Award size={16} />
@@ -147,18 +220,30 @@ export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
           <button
             type="button"
             aria-pressed={film}
-            onClick={() => changeMode(true)}
+            onClick={() => changeMode('film')}
             disabled={recording || saving}
           >
             <Film size={16} />
             {copy.film}
           </button>
+          <button
+            type="button"
+            aria-pressed={mode === 'poster'}
+            onClick={() => changeMode('poster')}
+            disabled={recording || saving}
+          >
+            <Image size={16} />
+            {copy.poster}
+          </button>
         </div>
-        <div className={'rf-art' + (film ? ' rf-video' : '')}>
+        <div className={'rf-art' + (film ? ' rf-video' : '') + (mode === 'poster' ? ' rf-poster' : '')}>
           {film && movie ? (
             <video aria-label={copy.filmPreview} controls playsInline src={filmURL || undefined} />
           ) : (
-            <canvas ref={art} aria-label={film ? copy.filmPreview : copy.preview} />
+            <canvas
+              ref={art}
+              aria-label={film ? copy.filmPreview : mode === 'poster' ? copy.poster : copy.preview}
+            />
           )}
         </div>
         {film && !message && (
@@ -211,15 +296,28 @@ export function ExportModal({ priority, onClose, canvas, audio }: ExportProps) {
                   {copy.saved}
                 </>
               ) : (
-                info
+                copyState || info
               )}
             </div>
           )}
-          {!film ? (
+          {mode === 'certificate' ? (
             <button className="rf-action" onClick={downloadCertificate} disabled={saving}>
               <Download size={16} />
               {saving ? copy.saving : copy.download}
             </button>
+          ) : mode === 'poster' ? (
+            <div className="rf-poster-actions">
+              {canCopyImage() && (
+                <button className="rf-repeat" onClick={copyPoster}>
+                  <Copy size={15} />
+                  {copy.copyImage}
+                </button>
+              )}
+              <button className="rf-action" onClick={downloadPoster} disabled={saving}>
+                <Download size={16} />
+                {saving ? copy.saving : copy.posterDownload}
+              </button>
+            </div>
           ) : recording ? (
             <button className="rf-action rf-stop" onClick={abort}>
               <Square size={13} fill="currentColor" />
