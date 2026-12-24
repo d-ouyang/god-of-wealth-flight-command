@@ -100,6 +100,10 @@ export class RadarAudio {
     this.play(nyeCues.bells())
   }
 
+  collect() {
+    this.play(nyeCues.collect())
+  }
+
   getStream() {
     return this.active ? (this.output?.stream ?? null) : null
   }

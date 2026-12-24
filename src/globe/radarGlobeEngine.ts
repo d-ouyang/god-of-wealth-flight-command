@@ -17,6 +17,8 @@ import { RadarScene } from './scene'
 import { drawOrbit, starfield } from './starfield'
 import { drawCities, pickBeacon, drawCollect, drawDrop, type Marker } from './beacons'
 import { cityBehavior, type CityBehavior } from './cityBehavior'
+import { autoFocusZoom, createAutoFocusState, stepAutoFocus, type AutoFocusState } from './autoFocus'
+import { isChinaPoint } from '../data/chinaRegion'
 import { drawContrail, pose, flightBadge } from './flightBuilder'
 
 export function globalOrbitLook(city: City) {
@@ -65,6 +67,9 @@ export class RadarGlobeEngine {
   private lastPose = new Vector3()
   private lastR = 0
   private drop?: { city: City; at: number; kind: CityBehavior }
+  private autoFocus: AutoFocusState = createAutoFocusState()
+  private manualFocus = false
+  private pendingChinaArrival = false
   private clock = 0
   private flight: Flight
   private legProvider: (() => RouteLeg | null) | null = null
@@ -154,6 +159,7 @@ export class RadarGlobeEngine {
   }
   private move = (e: PointerEvent) => {
     if (this.down && Math.hypot(e.clientX - this.down.x, e.clientY - this.down.y) > 5) {
+      this.manualFocus = true
       this.hud.style.cursor = 'grabbing'
       this.hover = null
       if (this.mode !== 0 || this.focus) {
@@ -168,6 +174,7 @@ export class RadarGlobeEngine {
     }
   }
   zoomBy(factor: number) {
+    this.manualFocus = true
     this.motion = undefined
     this.targetZoom = clamp(this.targetZoom * factor, 0.62, 3.5)
   }
@@ -192,6 +199,9 @@ export class RadarGlobeEngine {
     if (reroute) this.flight.reroute(p)
     else this.flight = new Flight(p)
     this.setView(3)
+    this.autoFocus = createAutoFocusState()
+    this.manualFocus = false
+    this.pendingChinaArrival = false
   }
   private rebuildRoute() {
     const frame = this.flight.frame()
@@ -203,8 +213,12 @@ export class RadarGlobeEngine {
       next.elapsed = this.flight.elapsed
     }
     this.flight = next
+    this.autoFocus = createAutoFocusState()
+    this.manualFocus = false
+    this.pendingChinaArrival = false
   }
   setView(mode: CameraMode, city?: City) {
+    this.manualFocus = true
     this.mode = mode
     this.focus = city ?? null
     const dir = city
@@ -225,6 +239,56 @@ export class RadarGlobeEngine {
       fromZoom: this.zoom,
     }
     this.targetZoom = toZoom
+  }
+  private updateAutoFocus(frame: FlightFrame) {
+    const dir = frame.pos.clone().normalize()
+    const lat = (Math.asin(clamp(dir.y, -1, 1)) * 180) / Math.PI
+    const lng = (Math.atan2(-dir.z, dir.x) * 180) / Math.PI
+    const transition = stepAutoFocus(this.autoFocus, {
+      inside: isChinaPoint(lat, lng),
+      stillInside: isChinaPoint(lat, lng, 1.5),
+      arrivedChina: this.pendingChinaArrival,
+      mode: this.mode,
+      hasFocus: !!this.focus,
+      zoom: this.targetZoom,
+      manual: this.manualFocus,
+    })
+    this.autoFocus = transition.state
+    this.manualFocus = false
+    this.pendingChinaArrival = false
+    if (transition.action === 'enter') this.beginAutoFocus()
+    else if (transition.action === 'exit') this.endAutoFocus()
+  }
+  private beginAutoFocus() {
+    const dir = this.flight.frame().pos.clone().normalize()
+    this.mode = 1
+    this.focus = null
+    this.motion = {
+      dir: dir.normalize(),
+      start: this.camera.position.clone().normalize(),
+      at: performance.now(),
+      toZoom: autoFocusZoom,
+      fromZoom: this.zoom,
+    }
+    this.targetZoom = autoFocusZoom
+    this.events.mode(1)
+  }
+  private endAutoFocus() {
+    const prevMode = this.autoFocus.prevMode as CameraMode
+    const prevZoom = this.autoFocus.prevZoom
+    this.mode = prevMode
+    this.focus = null
+    const dir =
+      prevMode === 0 ? this.globalPosition() : this.flight.frame().pos.clone().normalize()
+    this.motion = {
+      dir: dir.normalize(),
+      start: this.camera.position.clone().normalize(),
+      at: performance.now(),
+      toZoom: prevZoom,
+      fromZoom: this.zoom,
+    }
+    this.targetZoom = prevZoom
+    this.events.mode(prevMode)
   }
   private resize() {
     this.w = Math.max(1, this.host.clientWidth)
@@ -291,9 +355,11 @@ export class RadarGlobeEngine {
     if (delivered) {
       const kind = cityBehavior(delivered)
       this.drop = { city: delivered, at: this.clock, kind }
+      if (kind === 'deliver') this.pendingChinaArrival = true
       this.events.arrived({ city: delivered, seq: this.flight.arrivalSeq, kind })
     }
     const frame = this.flight.frame()
+    this.updateAutoFocus(frame)
     if (now - this.lastStats > 100 || !this.lastStats) {
       this.events.telemetry(frame)
       this.lastStats = now

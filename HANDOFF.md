@@ -19,7 +19,8 @@
   - `ingot-reserve-commands` → `openspec/changes/archive/2026-12-24-ingot-reserve-commands/`
   - `china-route-favor` → `openspec/changes/archive/2026-12-24-china-route-favor/`
   - `share-poster-and-film` → `openspec/changes/archive/2026-12-24-share-poster-and-film/`
-- 当前 OpenSpec 状态：无进行中的变更；主规格共 13 项（新增 `collection-visual`、`share-poster`；`mission-economy`、`localized-export` 追加要求，`route-command` 修订 3 条要求）；下一轮范围待用户确认后新建正式变更
+  - `china-focus-and-collection` → `openspec/changes/archive/2026-12-24-china-focus-and-collection/`
+- 当前 OpenSpec 状态：无进行中的变更；主规格共 14 项（新增 `china-region`；`mission-economy`、`collection-visual`、`festive-audio`、`live-telemetry`、`route-command`、`browser-acceptance` 追加或修订要求）；下一轮范围待用户确认后新建正式变更
 - 远程仓库：无
 - 默认预览：`http://localhost:5173/`
 
@@ -46,8 +47,8 @@ git log -6 --oneline
 npm test
 ```
 
-4. 当前工作区测试结果为 36 个文件、158 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过；`openspec validate --all --strict` 为 13 项主规格全部通过。
-5. 共享基座与四个并行方向均已完成并归档；详见「本轮完成记录（四）」「本轮完成记录（五）」。后续新需求按第 6 条建立新的 OpenSpec 变更。
+4. 当前工作区测试结果为 39 个文件、176 项，全部通过；`npm run test:e2e` 覆盖 5 个场景全部通过；`openspec validate --all --strict` 为 14 项主规格全部通过。
+5. 共享基座、四个并行方向与「中国区域自动追焦 / 中国投放他处搜刮 / 双数值 / 城市扩容」均已完成并归档；详见「本轮完成记录（四）」「（五）」「（六）」。后续新需求按第 6 条建立新的 OpenSpec 变更。
 6. 没有用户明确要求时，不要提交、不要推送、不要改 git config。本项目后续统一按完整 OpenSpec 流程执行：新需求先新建正式变更，完成 proposal / design / specs / tasks，再实施、验收并归档。若用户后来要求提交，再按仓库现有英文提交说明风格来写。
 
 `ARCHITECTURE.md`、`README.md`、`DESIGN.md`、`GLOSSARY.md` 已校正为当前财神除夕现状；`prompt.md` 保留历史原文，不代表当前产品目标。实现时以源码、主规格和本文件为准。
@@ -462,3 +463,16 @@ npm run preview
 8. 本轮明确没做的事项有没有被误做
 
 如果做到一半要再转交，先更新本文件第 1 节的提交号和第 4 节的完成状态，再交给下一位。
+
+## 本轮完成记录（六）（2026-12-24）：中国区域自动追焦、投放 / 搜刮与城市扩容
+
+- 执行方式：按 `tasks.md` 8 节 TDD 实施（先失败测试 → 最小实现 → 跑绿 → 全量验证）
+- **中国区域定义**：`src/data/chinaRegion.ts` 导出 20 个 `chinaCityCodes`（原 12 + `HRB` 哈尔滨、`URC` 乌鲁木齐、`LXA` 拉萨、`KMG` 昆明、`SYX` 三亚、`HET` 呼和浩特、`LHW` 兰州、`XMN` 厦门）、`chinaBounds`（18–54°N / 73–135°E）、`chinaExclusions`（排除朝鲜半岛，防首尔误判）、`isChinaPoint(lat, lng, margin?)` 与 `isChinaCity(city)`（自定义城市按坐标判定）
+- **行为反转**：`cityBehavior()` 改为中国区域 `deliver`、其余所有城市 `collect`；`missionStatsStore.noteArrival` 与引擎分支自动反转；非中国优先城市按收取处理且无优先加成
+- **双数值**：`TelemetrySidebar` 分开显示「中国投放」（`stats.gifts`，基准 `2,418,920,410` + 投放增量）与「全球搜刮」（`stats.collected`，`0` 起累计）；脉冲按 `kind` 分派到对应读数；新增 `hud.chinaDelivered` / `hud.collectedGifts`，旧 `hud.gifts` 保留
+- **收取音效**：`nyeCues.collect`（1320/1760/1180/240Hz 金属短音）与 `RadarAudio.collect()`；`App.tsx` 的 `arrived` 经 `arrivalSound(kind)` 分派 `bells()` / `collect()`
+- **自动聚焦**：`src/globe/autoFocus.ts` 纯状态机 + 引擎接入；进入中国区域（位置穿越或飞抵中国城市）且当前全球轨道时切追焦并把目标缩放设为 1.9，发 `events.mode(1)`；离开 1.5° 滞回后恢复原机位与缩放；用户手动操作（`setView` / 拖拽 / `zoomBy`）后取消并停用至离开；初始在区域内不立即触发；`setPriority` / `rebuildRoute` 清空状态；减少动效下即时切换
+- **城市扩容**：`global` 32 → 40 城（中国 17 个）、`east-asia` 14 → 20 城、`china-focus` 12 → 20 城、`express` 12 城不变；8 个新城市补中英文案、`zhCityNames` 与 `chineseCityCodes`；更新 `worldCities.china`、`routeMode`、`flightArcs.defaultRoute` 的站点数断言与 `route-command` 主规格 5 条要求
+- 验证：`npm test` 39 文件 176 项、`npm run build`、`npm run test:e2e`（5 场景含新增 `manifest` / `auto-focus` 步骤）、`openspec validate --all --strict` 全绿
+- 浏览器核对：两读数初始 `2,418,920,410` / `0`；6x 飞抵上海后追焦按钮选中、中国投放 `+75,188` 更新至 `2,418,995,598`、储备 94 → 84、最近派送显示「上海 投放 +75,188」；飞行清单四模式 40 / 20 / 20 / 12；390px 无横向溢出；无脚本错误
+- 未验证项：离开中国区域后的自动恢复需长时间飞离东亚，浏览器未实机等待，由 `autoFocus.test.ts` 状态机用例覆盖

@@ -56,6 +56,14 @@ const coordinates: Partial<Record<keyof typeof cityContent, readonly [number, nu
   CKG: [29.563, 106.5516],
   WUH: [30.5928, 114.3055],
   NKG: [32.0603, 118.7969],
+  HRB: [45.8038, 126.5349],
+  URC: [43.8256, 87.6168],
+  LXA: [29.652, 91.1721],
+  KMG: [25.0389, 102.7183],
+  SYX: [18.2528, 109.5119],
+  HET: [40.8426, 111.7492],
+  LHW: [36.0611, 103.8343],
+  XMN: [24.4798, 118.0894],
 }
 
 function routeCity(code: keyof typeof cityContent): City {
@@ -70,22 +78,25 @@ function buildRoute(codes: (keyof typeof cityContent)[]): City[] {
 
 export const routeCities: City[] = buildRoute([
   'NYC', 'LON', 'REK', 'OSL', 'PAR', 'IST', 'CAI', 'CPT', 'DXB',
-  'BOM', 'DEL', 'BKK', 'SIN', 'SYD', 'TPE', 'HKG', 'CAN', 'SZX',
-  'HGH', 'SHA', 'NKG', 'XIY', 'PEK', 'SEL', 'TYO', 'ANC', 'YVR',
-  'LAX', 'MEX', 'BUE', 'SAO', 'CHI',
+  'BOM', 'DEL', 'KMG', 'BKK', 'SIN', 'SYD', 'TPE', 'HKG', 'CAN',
+  'SZX', 'SYX', 'XMN', 'HGH', 'SHA', 'NKG', 'HET', 'PEK', 'LHW',
+  'XIY', 'URC', 'LXA', 'HRB', 'SEL', 'TYO', 'ANC', 'YVR', 'LAX',
+  'MEX', 'BUE', 'SAO', 'CHI',
 ])
 
 export const eastAsiaCities: City[] = buildRoute([
-  'SHA', 'HGH', 'PEK', 'SEL', 'TYO', 'TPE', 'HKG', 'CAN', 'MNL', 'BKK', 'SIN', 'JKT', 'SYD', 'MEL',
+  'SHA', 'HGH', 'PEK', 'HET', 'HRB', 'SEL', 'TYO', 'TPE', 'HKG', 'CAN',
+  'SYX', 'KMG', 'LXA', 'URC', 'MNL', 'BKK', 'SIN', 'JKT', 'SYD', 'MEL',
 ])
 
 export const expressCities: City[] = buildRoute([
   'NYC', 'LON', 'PAR', 'CAI', 'DXB', 'BOM', 'SIN', 'SHA', 'TYO', 'SYD', 'LAX', 'SAO',
 ])
 
-// 华北 → 华东 → 华中 → 东南 → 华南 → 西部 → 西北：只经停中国城市
+// 华北 → 东北 → 华东 → 东南 → 华南 → 华中 → 西部 → 青藏 → 西北：只经停中国城市
 export const chinaFocusCities: City[] = buildRoute([
-  'PEK', 'NKG', 'SHA', 'HGH', 'WUH', 'TPE', 'HKG', 'SZX', 'CAN', 'CKG', 'CTU', 'XIY',
+  'PEK', 'HET', 'HRB', 'NKG', 'SHA', 'HGH', 'XMN', 'TPE', 'HKG', 'SZX',
+  'CAN', 'SYX', 'WUH', 'CKG', 'CTU', 'KMG', 'LXA', 'LHW', 'XIY', 'URC',
 ])
 
 export const routeCitiesByMode = {

@@ -30,6 +30,16 @@ describe('New Year Eve audio cues', () => {
     expect(voices.some((v) => v.kind === 'tone' && (v.hz ?? 0) < 700)).toBe(true)
   })
 
+  it('uses bright metallic coin tones for collecting ingots', () => {
+    const voices = nyeCues.collect()
+    const metallic = voices.filter((v) => v.kind === 'tone' && (v.hz ?? 0) >= 1000)
+    expect(metallic.length).toBeGreaterThanOrEqual(2)
+    expect(voices.every((v) => v.length > 0 && v.length < 0.8)).toBe(true)
+    const collectNoise = voices.filter((v) => v.kind === 'noise').length
+    const bellsNoise = nyeCues.bells().filter((v) => v.kind === 'noise').length
+    expect(collectNoise).toBeLessThan(bellsNoise)
+  })
+
   it('keeps every cue local and within safe gain bounds', () => {
     for (const cue of Object.values(nyeCues)) {
       for (const voice of cue()) {

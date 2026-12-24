@@ -125,4 +125,46 @@ describe('RadarAudio New Year Eve integration', () => {
     expect(contexts[0].bufferSources.length).toBeGreaterThan(4)
     audio.dispose()
   })
+
+  it('schedules the metallic collection cue separately from delivery bells', () => {
+    const contexts: FakeAudioContext[] = []
+    vi.stubGlobal(
+      'AudioContext',
+      class extends FakeAudioContext {
+        constructor() {
+          super()
+          contexts.push(this)
+        }
+      },
+    )
+    const audio = new RadarAudio()
+    audio.setEnabled(true)
+    const ctx = contexts[0]
+    const tonesBefore = ctx.oscillators.length
+    const noiseBefore = ctx.bufferSources.length
+
+    audio.collect()
+    expect(ctx.oscillators.length - tonesBefore).toBeGreaterThanOrEqual(2)
+
+    audio.bells()
+    expect(ctx.bufferSources.length - noiseBefore).toBeGreaterThanOrEqual(6)
+    audio.dispose()
+  })
+
+  it('keeps the collection cue silent before sound is enabled', () => {
+    const contexts: FakeAudioContext[] = []
+    vi.stubGlobal(
+      'AudioContext',
+      class extends FakeAudioContext {
+        constructor() {
+          super()
+          contexts.push(this)
+        }
+      },
+    )
+    const audio = new RadarAudio()
+    expect(() => audio.collect()).not.toThrow()
+    expect(contexts.length).toBe(0)
+    audio.dispose()
+  })
 })

@@ -8,6 +8,7 @@ import { ExportModal } from './components/ExportModal'
 import { FlightManifest } from './components/FlightManifest'
 import { CityInfo } from './components/CityInfo'
 import { RadarAudio } from './audio/radarAudio'
+import { arrivalSound } from './audio/arrivalSound'
 import { LocaleProvider } from './i18n/LocaleContext'
 import { applyDocumentLocale, readLocale, writeLocale, type Locale } from './i18n/locale'
 import { getMessages } from './i18n/messages'
@@ -184,7 +185,8 @@ export function App() {
                 select,
                 arrived: (event) => {
                   noteArrival(event.city, event.seq, priority.city)
-                  audio.bells()
+                  if (arrivalSound(event.kind) === 'collect') audio.collect()
+                  else audio.bells()
                 },
               }}
             />

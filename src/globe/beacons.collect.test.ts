@@ -180,9 +180,13 @@ describe('drawDrop — unchanged outward delivery ripple', () => {
 })
 
 describe('collection branch wiring', () => {
-  it('marks Tokyo as collect and keeps the engine dispatch and reduced-motion clock', () => {
-    const tokyo = routeCities.find((city) => city.code === 'TYO')!
-    expect(cityBehavior(tokyo)).toBe('collect')
+  it('marks non-China cities as collect and China cities as deliver', () => {
+    for (const code of ['TYO', 'PAR', 'SEL', 'SIN']) {
+      expect(cityBehavior(routeCities.find((city) => city.code === code)!), code).toBe('collect')
+    }
+    for (const code of ['SHA', 'PEK', 'HRB', 'URC', 'LXA', 'XMN']) {
+      expect(cityBehavior(routeCities.find((city) => city.code === code)!), code).toBe('deliver')
+    }
     const engine = readFileSync(resolve(process.cwd(), 'src/globe/radarGlobeEngine.ts'), 'utf8')
     expect(engine).toContain("if (this.drop.kind === 'collect') drawCollect(ctx, point, age)")
     expect(engine).toContain('else drawDrop(ctx, point, age)')

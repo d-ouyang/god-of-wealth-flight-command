@@ -37,10 +37,10 @@ afterEach(() => {
 describe('routeMode store', () => {
   it('默认使用 global 模式，东亚优先城市按大圆顺序覆盖', () => {
     expect(getRouteMode()).toBe('global')
-    expect(routeCities.length).toBeGreaterThanOrEqual(30)
-    expect(routeCities.length).toBeLessThanOrEqual(34)
+    expect(routeCities.length).toBeGreaterThanOrEqual(38)
+    expect(routeCities.length).toBeLessThanOrEqual(42)
     const route = flightRoute(priority)
-    expect(route).toHaveLength(32)
+    expect(route).toHaveLength(40)
     expect(route.find((c) => c.code === 'SHA')?.name).toBe('上海')
     const codes = ['BKK', 'SIN', 'SYD', 'TPE', 'HKG', 'SHA', 'PEK', 'SEL', 'TYO']
     const indices = codes.map((code) => route.findIndex((c) => c.code === code))
@@ -55,7 +55,7 @@ describe('routeMode store', () => {
 
   it('按最短绕路插入东亚优先城市', () => {
     const route = flightRoute({ ...priority, city: city('MNL') })
-    expect(route).toHaveLength(33)
+    expect(route).toHaveLength(41)
     const at = route.findIndex((c) => c.code === 'MNL')
     const neighbors = [route[at - 1].code, route[at + 1].code]
     expect(neighbors.every((code) => ['SYD', 'TPE', 'HKG'].includes(code))).toBe(true)
@@ -68,7 +68,7 @@ describe('routeMode store', () => {
     setRouteMode('east-asia')
     expect(getRouteMode()).toBe('east-asia')
     const eastAsia = flightRoute(priority)
-    expect(eastAsia).toHaveLength(14)
+    expect(eastAsia).toHaveLength(20)
     expect(eastAsia.map((c) => c.code)).toEqual(
       expect.arrayContaining(['SHA', 'PEK', 'HKG', 'TPE', 'SEL', 'TYO', 'SIN', 'BKK', 'SYD']),
     )
@@ -80,7 +80,7 @@ describe('routeMode store', () => {
       expect.arrayContaining(['NYC', 'LON', 'PAR', 'CAI', 'DXB', 'BOM', 'SIN', 'SHA', 'TYO', 'SYD', 'LAX', 'SAO']),
     )
     setRouteMode('global')
-    expect(flightRoute(priority)).toHaveLength(32)
+    expect(flightRoute(priority)).toHaveLength(40)
     expect(listener).toHaveBeenCalledTimes(3)
     setRouteMode('global')
     expect(listener).toHaveBeenCalledTimes(3)
@@ -94,14 +94,14 @@ describe('routeMode store', () => {
     const route = flightRoute(priority)
     expect(route[2].code).toBe('MNL')
     expect(route.filter((c) => c.code === 'MNL')).toHaveLength(1)
-    expect(route).toHaveLength(33)
+    expect(route).toHaveLength(41)
 
     // 已在线路中的城市改为下一站时移动而非重复
     setNextStop(city('SAO'))
     const moved = flightRoute(priority)
     expect(moved[2].code).toBe('SAO')
     expect(moved.filter((c) => c.code === 'SAO')).toHaveLength(1)
-    expect(moved).toHaveLength(32)
+    expect(moved).toHaveLength(40)
   })
 
   it('再次点击同一城市或切换模式清除覆盖', () => {
@@ -109,13 +109,13 @@ describe('routeMode store', () => {
     setNextStop(ams)
     setNextStop(localizeCity(ams, 'zh'))
     expect(getRouteModeState().override).toBeNull()
-    expect(flightRoute(priority)).toHaveLength(32)
+    expect(flightRoute(priority)).toHaveLength(40)
 
     setNextStop(ams)
-    expect(flightRoute(priority)).toHaveLength(33)
+    expect(flightRoute(priority)).toHaveLength(41)
     setRouteMode('east-asia')
     expect(getRouteModeState().override).toBeNull()
-    expect(flightRoute(priority)).toHaveLength(14)
+    expect(flightRoute(priority)).toHaveLength(20)
     expect(flightRoute(priority).some((c) => c.code === 'AMS')).toBe(false)
   })
 
@@ -124,7 +124,7 @@ describe('routeMode store', () => {
     const manila = city('MNL')
     setNextStop(manila)
     const route = flightRoute(priority)
-    expect(route).toHaveLength(33)
+    expect(route).toHaveLength(41)
     expect(route.filter((c) => c.code === 'MNL')).toHaveLength(1)
   })
 })
@@ -150,7 +150,7 @@ describe('route command UI', () => {
         }),
       }),
     )
-    expect(screen.getByText('32 个航点')).toBeInTheDocument()
+    expect(screen.getByText('40 个航点')).toBeInTheDocument()
     const select = screen.getByLabelText('航线模式')
     expect(select).toHaveValue('global')
     fireEvent.change(select, { target: { value: 'express' } })

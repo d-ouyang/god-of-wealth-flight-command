@@ -10,6 +10,7 @@ export function pickText(locale: Locale, zh: string, en: string) {
 const chineseCityCodes = new Set([
   'PEK', 'SHA', 'HKG', 'TPE',
   'CAN', 'SZX', 'CTU', 'HGH', 'XIY', 'CKG', 'WUH', 'NKG',
+  'HRB', 'URC', 'LXA', 'KMG', 'SYX', 'HET', 'LHW', 'XMN',
 ])
 
 function zhCities() {

@@ -444,6 +444,14 @@ svg {
   font-variant-numeric: tabular-nums;
   text-shadow: 0 0 14px #34f5a426;
 }
+.gifts.collected {
+  padding: 0 0 18px;
+}
+.gifts.collected strong {
+  font-size: 22px;
+  color: #ffd166;
+  text-shadow: 0 0 14px rgba(255, 209, 102, 0.16);
+}
 .readouts {
   display: grid;
   grid-template-columns: 1fr 1fr;

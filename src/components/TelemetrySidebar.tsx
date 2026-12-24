@@ -19,6 +19,7 @@ import type { Priority } from '../store/flightStore'
 import {
   recentDeliveries,
   reserveLowThreshold,
+  type DeliveryKind,
   type DeliveryRecord,
   type MissionStats,
 } from '../store/missionStats'
@@ -43,7 +44,7 @@ type HUDProps = {
   share: () => void
 }
 
-type Pulse = { amount: number; id: number }
+type Pulse = { amount: number; kind: DeliveryKind; id: number }
 
 const resupplyCooldownMs = 2000
 const giftsTweenMs = 600
@@ -129,7 +130,7 @@ export function TelemetrySidebar({
     if (!latest || latest === lastDelivery.current) return
     lastDelivery.current = latest
     pulseId.current += 1
-    setPulse({ amount: latest.amount, id: pulseId.current })
+    setPulse({ amount: latest.amount, kind: latest.kind, id: pulseId.current })
   }, [stats])
 
   useEffect(() => {
@@ -150,6 +151,7 @@ export function TelemetrySidebar({
   const t = instruments(frame, stats)
   const displayGifts = useTweenedGifts(stats.gifts, reduced)
   const giftsText = reduced ? t.gifts : displayGifts.toLocaleString('en-US')
+  const collectedText = stats.collected.toLocaleString('en-US')
   const deliveries = recentDeliveries(stats)
   const reserveFull = stats.reserve >= 100
   const reserveLow = stats.reserve < reserveLowThreshold
@@ -191,16 +193,39 @@ export function TelemetrySidebar({
         <div className="gifts">
           <div className="instrument-label">
             <Gift size={15} />
-            {h.gifts}
+            {h.chinaDelivered}
           </div>
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
-            <strong>{giftsText}</strong>
-            {pulse && (
+            <strong data-testid="china-delivered">{giftsText}</strong>
+            {pulse?.kind === 'deliver' && (
               <span
                 data-testid="delivery-pulse"
                 aria-live="polite"
                 style={{
                   color: '#ffd166',
+                  font: '600 12px/1.15 var(--mono)',
+                  whiteSpace: 'nowrap',
+                  marginTop: 8,
+                }}
+              >
+                +{pulse.amount.toLocaleString('en-US')}
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="gifts collected">
+          <div className="instrument-label">
+            <Coins size={15} />
+            {h.collectedGifts}
+          </div>
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+            <strong data-testid="collected-gifts">{collectedText}</strong>
+            {pulse?.kind === 'collect' && (
+              <span
+                data-testid="collect-pulse"
+                aria-live="polite"
+                style={{
+                  color: '#8fe3c2',
                   font: '600 12px/1.15 var(--mono)',
                   whiteSpace: 'nowrap',
                   marginTop: 8,

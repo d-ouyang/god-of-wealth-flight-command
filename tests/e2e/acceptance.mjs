@@ -76,6 +76,7 @@ async function scenario(browser, { name, viewport, reducedMotion = 'no-preferenc
     const body = await page.locator('body').innerText()
     assert(body.includes('财神'), '缺少指挥中心名称')
     assert(body.includes('欧阳') && body.includes('上海'), '默认任务不是欧阳 / 上海')
+    assert(body.includes('中国投放') && body.includes('全球搜刮'), '缺少中国投放 / 全球搜刮读数')
     assert(await page.locator('.command-bar').isVisible(), '顶栏不可见')
     assert(await page.getByRole('button', { name: '中文', exact: true }).isVisible(), '缺少中文按钮')
     assert(await page.getByRole('button', { name: 'EN', exact: true }).isVisible(), '缺少 EN 按钮')
@@ -86,6 +87,32 @@ async function scenario(browser, { name, viewport, reducedMotion = 'no-preferenc
     const width = await page.evaluate(() => document.body.scrollWidth)
     assert(width <= viewport.width + 1, `页面横向溢出：${width} > ${viewport.width}`)
     steps.push('default')
+
+    await page.getByRole('button', { name: '飞行清单', exact: true }).click()
+    await page.waitForTimeout(250)
+    assert(
+      (await page.locator('.np-log li').count()) === 40,
+      '默认飞行清单不是 40 个航点',
+    )
+    await page.getByLabel('关闭飞行清单').click()
+    await page.waitForTimeout(150)
+    steps.push('manifest')
+
+    await page.getByRole('button', { name: '6x', exact: true }).click()
+    const chase = page.locator('.camera-rigs button').nth(1)
+    const arriveBy = Date.now() + 12000
+    while (Date.now() < arriveBy && (await chase.getAttribute('aria-pressed')) !== 'true') {
+      await page.waitForTimeout(200)
+    }
+    assert((await chase.getAttribute('aria-pressed')) === 'true', '进入中国区域后未自动切到财神追焦')
+    await page.locator('.camera-rigs button').nth(0).click()
+    await page.waitForTimeout(300)
+    assert(
+      (await page.locator('.camera-rigs button').nth(0).getAttribute('aria-pressed')) === 'true',
+      '手动点回全球轨道失败',
+    )
+    await page.getByRole('button', { name: '1x', exact: true }).click()
+    steps.push('auto-focus')
 
     for (let i = 0; i < 4; i++) {
       const button = page.locator('.camera-rigs button').nth(i)

@@ -42,33 +42,55 @@ describe('missionStatsStore', () => {
     expect(listener).toHaveBeenCalledTimes(1)
   })
 
-  it('dispatches a normal arrival as a delivery with a deterministic yield', () => {
+  it('dispatches a Chinese city arrival as a delivery with a deterministic yield', () => {
     const before = getMissionStats()
-    noteArrival(paris, 1, shanghai)
+    noteArrival(shanghai, 1)
     const after = getMissionStats()
-    const amount = arrivalYield(paris, shanghai)
+    const amount = arrivalYield(shanghai)
     expect(after.gifts).toBe(before.gifts + amount)
     expect(after.reserve).toBe(94 - reserveCost(amount))
     expect(after.lastSeq).toBe(1)
-    expect(after.deliveries[0]).toMatchObject({ city: paris, amount, kind: 'deliver' })
+    expect(after.deliveries[0]).toMatchObject({ city: shanghai, amount, kind: 'deliver' })
   })
 
   it('deduplicates repeated sequence numbers', () => {
-    noteArrival(paris, 3, shanghai)
+    noteArrival(shanghai, 3)
     const snapshot = getMissionStats()
-    noteArrival(paris, 3, shanghai)
-    noteArrival(paris, 2, shanghai)
+    noteArrival(shanghai, 3)
+    noteArrival(shanghai, 2)
     expect(getMissionStats()).toBe(snapshot)
   })
 
-  it('routes Tokyo arrivals to the collection branch', () => {
-    const before = getMissionStats()
-    noteArrival(tokyo, 1, shanghai)
-    const after = getMissionStats()
-    expect(after.gifts).toBe(before.gifts)
-    expect(after.collected).toBe(collectionAmount(tokyo))
-    expect(after.reserve).toBeGreaterThan(before.reserve)
-    expect(after.deliveries[0]).toMatchObject({ city: tokyo, kind: 'collect' })
+  it('routes non-China arrivals to the collection branch and ignores priority bonus', () => {
+    for (const city of [tokyo, paris]) {
+      resetMissionStats()
+      const before = getMissionStats()
+      noteArrival(city, 1, city)
+      const after = getMissionStats()
+      expect(after.gifts, city.code).toBe(before.gifts)
+      expect(after.collected, city.code).toBe(collectionAmount(city))
+      expect(after.reserve, city.code).toBeGreaterThan(before.reserve)
+      expect(after.deliveries[0], city.code).toMatchObject({
+        city,
+        kind: 'collect',
+        priority: false,
+      })
+    }
+  })
+
+  it('keeps gifts and collected as two independent totals', () => {
+    noteArrival(shanghai, 1)
+    const first = getMissionStats()
+    expect(first.gifts).toBe(initialStats().gifts + arrivalYield(shanghai))
+    expect(first.collected).toBe(0)
+    noteArrival(tokyo, 2)
+    const second = getMissionStats()
+    expect(second.gifts).toBe(first.gifts)
+    expect(second.collected).toBe(collectionAmount(tokyo))
+    noteArrival(shanghai, 3)
+    const third = getMissionStats()
+    expect(third.gifts).toBe(second.gifts + arrivalYield(shanghai))
+    expect(third.collected).toBe(second.collected)
   })
 
   it('exposes resupply, manual delivery and collect commands', () => {
@@ -81,7 +103,8 @@ describe('missionStatsStore', () => {
   })
 
   it('persists a snapshot that can be restored on reload', async () => {
-    noteArrival(paris, 1, shanghai)
+    noteArrival(shanghai, 1)
+    noteArrival(tokyo, 2)
     resupply(5)
     const stored = window.localStorage.getItem(statsStorageKey)
     expect(stored).toBeTruthy()
@@ -97,7 +120,7 @@ describe('missionStatsStore', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('quota exceeded')
     })
-    expect(() => noteArrival(paris, 1, shanghai)).not.toThrow()
-    expect(getMissionStats().gifts).toBe(initialStats().gifts + arrivalYield(paris, shanghai))
+    expect(() => noteArrival(shanghai, 1)).not.toThrow()
+    expect(getMissionStats().gifts).toBe(initialStats().gifts + arrivalYield(shanghai))
   })
 })

@@ -10,7 +10,9 @@ import {
 } from './worldCities'
 import { routeModes } from '../globe/routeMode'
 
-const NEW_CODES = ['CAN', 'SZX', 'CTU', 'HGH', 'XIY', 'CKG', 'WUH', 'NKG'] as const
+const ORIGINAL_NEW_CODES = ['CAN', 'SZX', 'CTU', 'HGH', 'XIY', 'CKG', 'WUH', 'NKG'] as const
+const BORDER_CODES = ['HRB', 'URC', 'LXA', 'KMG', 'SYX', 'HET', 'LHW', 'XMN'] as const
+const NEW_CODES = [...ORIGINAL_NEW_CODES, ...BORDER_CODES]
 const CHINA_CODES = new Set<string>(['PEK', 'SHA', 'HKG', 'TPE', ...NEW_CODES])
 const EAST_ASIA_SEQUENCE = ['BKK', 'SIN', 'SYD', 'TPE', 'HKG', 'SHA', 'PEK', 'SEL', 'TYO']
 const EAST_ASIA_BASE = ['SHA', 'PEK', 'SEL', 'TYO', 'TPE', 'HKG', 'MNL', 'BKK', 'SIN', 'JKT', 'SYD', 'MEL']
@@ -26,29 +28,25 @@ describe('china-route-favor city data', () => {
   it('provides a china-focus mode made only of Chinese cities', () => {
     const route = modes['china-focus']
     expect(route).toBeDefined()
-    expect(route.length).toBeGreaterThanOrEqual(10)
-    expect(route.length).toBeLessThanOrEqual(12)
+    expect(route.length).toBeGreaterThanOrEqual(18)
+    expect(route.length).toBeLessThanOrEqual(22)
     const codes = codesOf(route)
     expect(codes.every((code) => CHINA_CODES.has(code))).toBe(true)
-    expect(codes).toEqual(expect.arrayContaining([...NEW_CODES]))
+    expect(codes).toEqual(expect.arrayContaining([...NEW_CODES, 'PEK', 'SHA', 'HKG', 'TPE']))
     expect(new Set(codes).size).toBe(codes.length)
-    expect(codes).toEqual([
-      'PEK', 'NKG', 'SHA', 'HGH', 'WUH', 'TPE', 'HKG', 'SZX', 'CAN', 'CKG', 'CTU', 'XIY',
-    ])
+    expect(new Set(codes).size).toBe(20)
     expect(routeModes).toContain('china-focus')
     expect(routeModes).toHaveLength(4)
   })
 
-  it('densifies the global route with 4-6 new Chinese cities and keeps 30-34 stops', () => {
+  it('densifies the global route with border Chinese cities and keeps 38-42 stops', () => {
     const codes = codesOf(routeCities)
-    expect(routeCities.length).toBeGreaterThanOrEqual(30)
-    expect(routeCities.length).toBeLessThanOrEqual(34)
+    expect(routeCities.length).toBeGreaterThanOrEqual(38)
+    expect(routeCities.length).toBeLessThanOrEqual(42)
     const chinese = codes.filter((code) => CHINA_CODES.has(code))
-    expect(chinese.length).toBeGreaterThanOrEqual(8)
-    expect(chinese.length).toBeLessThanOrEqual(10)
-    const inserted = NEW_CODES.filter((code) => codes.includes(code))
-    expect(inserted.length).toBeGreaterThanOrEqual(4)
-    expect(inserted.length).toBeLessThanOrEqual(6)
+    expect(chinese.length).toBeGreaterThanOrEqual(16)
+    expect(chinese.length).toBeLessThanOrEqual(18)
+    for (const code of BORDER_CODES) expect(codes).toContain(code)
     expect(ascending(sequenceIndices(routeCities))).toBe(true)
   })
 
@@ -59,11 +57,15 @@ describe('china-route-favor city data', () => {
       expect(new Set(codes).size, mode).toBe(codes.length)
     }
     expect(codesOf(expressCities)).toHaveLength(12)
-    expect(eastAsiaCities.length).toBeLessThanOrEqual(14)
+    expect(eastAsiaCities.length).toBeGreaterThanOrEqual(18)
+    expect(eastAsiaCities.length).toBeLessThanOrEqual(22)
+    expect(codesOf(eastAsiaCities)).toEqual(
+      expect.arrayContaining(['KMG', 'URC', 'LXA', 'HRB', 'SYX', 'HET']),
+    )
     expect(codesOf(eastAsiaCities).filter((code) => EAST_ASIA_BASE.includes(code))).toEqual(EAST_ASIA_BASE)
   })
 
-  it('places the eight new coordinates inside China with the right country and greeting', () => {
+  it('keeps every Chinese coordinate inside China with the right country and greeting', () => {
     const codes = codesOf(selectableCities)
     expect(new Set(codes).size).toBe(codes.length)
     expect(codesOf(selectableCities)).toEqual(
@@ -72,7 +74,7 @@ describe('china-route-favor city data', () => {
         return nameOf(a).localeCompare(nameOf(b), 'en')
       }),
     )
-    for (const code of NEW_CODES) {
+    for (const code of CHINA_CODES) {
       const found = selectableCities.find((city) => city.code === code)
       expect(found, code).toBeDefined()
       const entry = found!
@@ -81,7 +83,7 @@ describe('china-route-favor city data', () => {
       expect(entry.lng).toBeGreaterThanOrEqual(73)
       expect(entry.lng).toBeLessThanOrEqual(135)
       expect(localizeCity(entry, 'en').country).toBe('China')
-      expect(localizeCity(entry, 'zh').country).toBe('中国')
+      expect(localizeCity(entry, 'zh').country).toMatch(/^中国/)
       expect(localizeCity(entry, 'en').greeting).toBe('Gong Xi Fa Cai')
       expect(localizeCity(entry, 'zh').greeting).toBe('恭喜发财')
     }

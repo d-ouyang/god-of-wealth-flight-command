@@ -3,17 +3,19 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act } from 'react'
 import { defaultPriorityFor, type Priority } from './flightStore'
-import { applyArrival, initialStats, reserveCost, arrivalYield } from './missionStats'
-import { resetMissionStats } from './missionStatsStore'
+import { applyArrival, collectionAmount, initialStats, reserveCost, arrivalYield } from './missionStats'
+import { noteArrival, resetMissionStats } from './missionStatsStore'
 import { instruments } from './telemetry'
 import { Flight, type FlightFrame } from '../globe/flightArcs'
 import type { City } from '../data/worldCities'
 import type { Locale } from '../i18n/locale'
 import { LocaleProvider } from '../i18n/LocaleContext'
-import { localizeCity } from '../data/worldCities'
+import { localizeCity, routeCities, shanghai } from '../data/worldCities'
 import { TelemetrySidebar } from '../components/TelemetrySidebar'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+
+const tokyo = routeCities.find((city) => city.code === 'TYO')!
 
 describe('instruments', () => {
   it('keeps the legacy elapsed-based formula when stats are omitted', () => {
@@ -133,6 +135,38 @@ describe('live telemetry sidebar', () => {
     expect(screen.getByTestId('recent-deliveries')).toBeInTheDocument()
   })
 
+  it('keeps China deliveries and worldwide collections as two separate totals', () => {
+    const priority = defaultPriorityFor('zh')
+    const flight = new Flight(priority)
+    renderSidebar(flight.frame(), priority, 'zh')
+    expect(screen.getByText('中国投放')).toBeInTheDocument()
+    expect(screen.getByText('全球搜刮')).toBeInTheDocument()
+    expect(screen.getByTestId('china-delivered')).toHaveTextContent('2,418,920,410')
+    expect(screen.getByTestId('collected-gifts')).toHaveTextContent('0')
+
+    act(() => {
+      noteArrival(shanghai, 1)
+    })
+    const chinaTotal = 2418920410 + arrivalYield(shanghai)
+    expect(screen.getByTestId('china-delivered')).toHaveTextContent(chinaTotal.toLocaleString('en-US'))
+    expect(screen.getByTestId('collected-gifts')).toHaveTextContent('0')
+    expect(screen.getByTestId('delivery-pulse')).toHaveTextContent(
+      '+' + arrivalYield(shanghai).toLocaleString('en-US'),
+    )
+
+    act(() => {
+      noteArrival(tokyo, 2)
+    })
+    expect(screen.getByTestId('china-delivered')).toHaveTextContent(chinaTotal.toLocaleString('en-US'))
+    expect(screen.getByTestId('collected-gifts')).toHaveTextContent(
+      collectionAmount(tokyo).toLocaleString('en-US'),
+    )
+    expect(screen.getByTestId('collect-pulse')).toHaveTextContent(
+      '+' + collectionAmount(tokyo).toLocaleString('en-US'),
+    )
+    expect(screen.queryByTestId('delivery-pulse')).not.toBeInTheDocument()
+  })
+
   it('keeps only the three most recent deliveries across four arrivals', () => {
     vi.useFakeTimers()
     const priority = defaultPriorityFor('zh')
@@ -173,7 +207,8 @@ describe('live telemetry sidebar', () => {
 
     view.rerender(sidebarElement(frame, priority, 'en'))
     expect(screen.getByText('Recent Deliveries')).toBeInTheDocument()
-    expect(screen.getByText('Ingots Delivered')).toBeInTheDocument()
+    expect(screen.getByText('Delivered in China')).toBeInTheDocument()
+    expect(screen.getByText('Collected Worldwide')).toBeInTheDocument()
     expect(screen.getByText('Gold Ingot Reserve')).toBeInTheDocument()
     expect(screen.getByTestId('recent-deliveries')).toHaveTextContent(
       localizeCity(delivered, 'en').name,

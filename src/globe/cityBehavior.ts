@@ -1,10 +1,9 @@
 import type { City } from '../data/worldCities'
+import { isChinaCity } from '../data/chinaRegion'
 
 export type CityBehavior = 'deliver' | 'collect'
 
-const collectionCodes = new Set(['TYO'])
-
-/** Waypoints where the God of Wealth collects ingots instead of dropping them. */
+/** China delivers ingots; every waypoint outside China collects them. */
 export function cityBehavior(city: City): CityBehavior {
-  return collectionCodes.has(city.code) ? 'collect' : 'deliver'
+  return isChinaCity(city) ? 'deliver' : 'collect'
 }

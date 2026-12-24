@@ -73,7 +73,7 @@ npm run build    # 生产构建到 dist/
 npm run preview  # 预览构建结果
 ```
 
-仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 36 个测试文件、158 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
+仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 39 个测试文件、176 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
 
 ---
 
@@ -99,7 +99,7 @@ santa-global-flight-radar-command/
     ├── content.ts                  全部界面文案、默认任务、城市问候与天气
     ├── style.css                   主布局、HUD、响应式
     ├── data/
-    │   └── worldCities.ts          默认 32 航点、四套路线模式（含中国眷顾线）、8 个新增中国城市
+    │   └── worldCities.ts          默认 40 航点、四套路线模式（含中国眷顾线）、16 个新增中国城市（含 8 个边远城市）
     ├── globe/
     │   ├── radarGlobeEngine.ts     地球引擎：循环、机位、拾取、缩放、录像合成
     │   ├── scene.ts                WebGL2 场景 / Canvas2D 降级
@@ -215,7 +215,7 @@ index.html
 `Flight` 负责闭环航线：
 
 - 基础航线是 20 个 `routeCities`
-- 默认路线按 `routeMode.ts` 的模式选择（模式列表由 `routeCitiesByMode` 键派生）：全球巡游 32 城、东亚除夕线 14 城、精简 12 城、中国眷顾线 12 城；也可在 `CityInfo` 中「设为下一站」插入临时锚点
+- 默认路线按 `routeMode.ts` 的模式选择（模式列表由 `routeCitiesByMode` 键派生）：全球巡游 40 城、东亚除夕线 20 城、精简 12 城、中国眷顾线 20 城；也可在 `CityInfo` 中「设为下一站」插入临时锚点
 - 若优先城市已在当前路线中，只替换该城数据；否则按「插入后绕行最短」选插入点
 - 不再为默认优先站保留 Toronto 的大西洋进近特例
 - 每段航线是抬升的大圆 Catmull-Rom 样条
@@ -331,11 +331,12 @@ index.html
 - 飞行形象是红袍财神，脚下踩着金元宝
 - 飞行形象旁显示「财神-01」或 `God of Wealth-01`
 - 沿抬升大圆航线飞行，带金色星尘尾迹
-- 飞抵城市时出现金色涟漪环和下落小礼物，并播放铃声
-- 默认 32 城闭环（全球巡游模式），东亚与中国城市加密；四种航线模式可在飞行清单切换；东京为收取航点，飞抵时出现向心收拢涟漪而非投放涟漪
+- 飞抵中国区域城市时出现金色涟漪环和下落小礼物并播放投放音效（bells）；飞抵区域外城市时出现向心收拢涟漪并播放收取音效（collect）
+- 默认 40 城闭环（全球巡游模式），中国城市 17 个（含哈尔滨、乌鲁木齐、拉萨、昆明、三亚、呼和浩特、兰州、厦门）；四种航线模式可在飞行清单切换
+- 进入中国区域（位置穿越或飞抵中国城市）且当前为全球轨道时自动切到追焦并放大到 1.9x，离开 1.5° 滞回后恢复；手动操作优先，减少动效下即时切换
 - 锁定新城市或「设为下一站」后从当前位置改航
 
-基础 20 城（现默认 32 城，完整站点与坐标见 `src/data/worldCities.ts` 的 `routeCities`；下表保留原始基础航点）：
+基础 20 城（现默认 40 城，完整站点与坐标见 `src/data/worldCities.ts` 的 `routeCities`；下表保留原始基础航点）：
 
 | 顺序 | 代码 | 城市 | 坐标 |
 |---|---|---|---|
@@ -379,11 +380,12 @@ index.html
 
 - 标题 `Flight Telemetry` + `ONLINE`
 - Canvas2D CRT 雷达屏：默认东亚岸线，可切换距离档 `500 / 1000 / 2000 NM` 与扇区 `东亚 / 北大西洋 / 全球`；保留距离圈、中英方位、扫描光束、空域回波点与约 40fps
-- `已派送元宝`：从 `2,418,920,410` 基准起，由真实飞抵事件累加确定性增量
+- `中国投放`：从 `2,418,920,410` 基准起，由真实飞抵中国区域事件累加确定性增量
+- `全球搜刮`：从 `0` 起累计区域外城市的收取量
 - `速度`：约 8.42 Mach，带轻微波动
 - `高度`：约 32,480 ft，带轻微波动
 - `金元宝储备`：从 94% 起，每次派送按增量扣减，可由补充储备命令回升
-- 最近 3 条派送记录与飞抵 `+XX,XXX` 脉冲；收取城市记录带「收取」标记
+- 最近 3 条派送记录与飞抵 `+XX,XXX` 脉冲；投放脉冲加在「中国投放」，收取脉冲加在「全球搜刮」，记录带「投放 / 收取」标记
 - 命令区：「添元宝」（每次 +5%、上限 100%、2s 冷却）与「立即投放」（对下一航点派送）；储备偏低时给出提示
 - 已发放计数变化时约 600ms 补间滚动，减少动效下直接跳变
 - `Next Waypoint` + `ETA`，点击可追踪下一站
@@ -391,7 +393,7 @@ index.html
 - `Flight Manifest`：打开航线清单
 - 页脚模板署名已移除
 
-元宝计数与储备由 `src/store/missionStatsStore.ts` 的模块级 store 驱动，持久化在独立 `localStorage` 键；飞抵由 `Flight.arrivalSeq` 显式序号去重，`cityBehavior()` 判定投放或收取。其余仪表仍由本地公式模拟，不接真实航班或礼物数据。
+元宝计数与储备由 `src/store/missionStatsStore.ts` 的模块级 store 驱动，持久化在独立 `localStorage` 键；飞抵由 `Flight.arrivalSeq` 显式序号去重，`cityBehavior()` 按中国区域判定投放或收取；自动聚焦由 `src/globe/autoFocus.ts` 状态机与 `isChinaPoint()` 位置判定驱动。其余仪表仍由本地公式模拟，不接真实航班或礼物数据。
 
 兼容公式（`src/store/telemetry.ts`，未传 `stats` 时）：
 
@@ -452,10 +454,13 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 |---|---|
 | 轻锣木鱼点 | 约每 4.7 秒一次；点击城市也会响 |
 | 短锣与鼓点 | 切机位、改速度、开弹窗、导出成功 |
-| 鞭炮连响与小锣 | 切到追焦、飞抵城市、开始录像 |
+| 鞭炮连响与小锣 | 切到追焦、飞抵中国区域城市、开始录像 |
+| 金属铜钱短音 | 飞抵区域外城市（搜刮收取） |
 | 鼓点渐强 + 大锣 + 鞭炮 | 锁定航点 |
 
 音效同时接到 `MediaStreamDestination`。音效开启时，影片可带合成音轨。
+
+到达音效由 `App.tsx` 的 `arrived` 回调按 `event.kind` 经 `arrivalSound()` 分派：`deliver` → `bells()`，`collect` → `collect()`。
 
 ### 5.10 导出
 
@@ -520,9 +525,9 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 页脚署名 | 已从界面移除 | 不再显示 Template by VibeFather |
 | 品牌图标 | `gold-ingot.svg`，`index.html` favicon | 金元宝图形 |
 | 全部按钮、HUD、弹窗、证书、影片叠字 | `src/content.ts`、`src/i18n/zh.ts` | 中英两套文案 |
-| 城市英文名、国家、问候、天气 | `src/content.ts` → `cityContent` | 61 条城市内容 |
-| 航线顺序与坐标 | `src/data/worldCities.ts` → `routeCities` / `routeCitiesByMode`、`src/globe/routeMode.ts` | 默认 32 航点，四模式（含中国眷顾线）+ 下一站覆盖 |
-| 可选城市列表 | `src/data/worldCities.ts` → `selectableCities` | 60 座 |
+| 城市英文名、国家、问候、天气 | `src/content.ts` → `cityContent` | 76 条城市内容（含 20 个中国城市） |
+| 航线顺序与坐标 | `src/data/worldCities.ts` → `routeCities` / `routeCitiesByMode`、`src/globe/routeMode.ts` | 默认 40 航点（中国 17 城），四模式（40 / 20 / 12 / 20）+ 下一站覆盖 |
+| 可选城市列表 | `src/data/worldCities.ts` → `selectableCities` | 按 code 去重排序，含 20 个中国城市 |
 | 证书文件名、影片文件名 | `src/content.ts` → `exportContent` | `New-Years-Eve-Certificate` / `God-of-Wealth-Cruise` |
 | 证书画面文字 | `src/content.ts` → `exportContent.artwork` | Flight Clearance、CLEARED、NEW YEAR'S EVE 等 |
 | npm 包名 | `package.json` | `god-of-wealth-flight-command` |
@@ -556,6 +561,8 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 竖版海报 | `src/exporters/poster.ts` |
 | 影片时长与码率 | `src/exporters/exportRadar.ts`：20 秒、60fps、6 Mbps |
 | 模拟遥测节奏 | `src/store/telemetry.ts` |
+| 中国区域判定 | `src/data/chinaRegion.ts` | 20 个中国城市、18–54°N / 73–135°E、排除朝鲜半岛 |
+| 自动聚焦状态机 | `src/globe/autoFocus.ts` | 进入中国区切追焦 1.9x、离开 1.5° 滞回恢复、手动优先 |
 | 飞行速度档 | `CommandHeader.tsx`：`1 / 3 / 6` |
 | 移动端断点 | `App.tsx` 与 CSS：`800px` |
 
