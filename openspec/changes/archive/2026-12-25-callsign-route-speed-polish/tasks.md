@@ -36,4 +36,4 @@
 - [x] 7.1 运行 `npm test`、`npm run build`、`npm run test:e2e`、`openspec validate --all --strict` 全绿
 - [x] 7.2 浏览器核对：默认呼号「财神爷」（截图核对舞台徽标）、国内段连续连续、飞行器大小、1440×900 / 820 / 390 侧栏完整、速度按钮 `1x/2x/3x` 与倍率生效、无脚本错误
 - [x] 7.3 更新 `ARCHITECTURE.md`、`DESIGN.md`、`README.md`、`HANDOFF.md`；逐项勾选本清单
-- [ ] 7.4 归档 `callsign-route-speed-polish`、按提示维护主规格残留并提交与更新基线
+- [x] 7.4 归档 `callsign-route-speed-polish`、按提示维护主规格残留并提交与更新基线
