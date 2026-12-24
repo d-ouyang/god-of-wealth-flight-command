@@ -1,29 +1,47 @@
-# Santa Global Flight Radar Command — Northstar Flight Command — Priority Stop for Leo in Toronto
+# 财神除夕飞行指挥中心
 
-VibeFather Build Kit: the complete source of this live demo, built by GPT-6.3 Astra in Codex from the prompt in `prompt.md`.
+纯前端的 Vite + React + TypeScript + Three.js 单页互动站点。默认展示财神在除夕沿地球航线派送，并提供中英双语、四机位、优先停靠规划、任务分享、证书 PNG 和 20 秒 WebM 导出。
 
-- Live demo: https://demo.vibefather.ai/ab25d019-d728-43ae-9933-e9b194c466e6/
-- Template: https://vibefather.ai/templates/santa-global-flight-radar-command
+- 中文名称：财神除夕指挥中心 / 财神
+- 英文名称：God of Wealth New Year's Eve Command / God of Wealth
+- 默认界面语言：中文，可切换英文，偏好保存在 `localStorage` 的 `santa.locale`
+- 默认任务：欧阳 / 上海 `SHA`
+- 默认礼物：老婆的冰激凌和念念的玩偶
+- 默认寄语：今夜月色真美
+- 飞行呼号：财神-01 / God of Wealth-01
+- 飞行形象：红袍财神踩金元宝
+- 品牌图标：`gold-ingot.svg`
+- 任务分享：URL hash `#gift=`
+- 许可证：CC BY-NC 4.0，非商用
 
-## Run it
+## 本地运行
 
 ```bash
 npm install
-npm run dev      # local preview
-npm run build    # production build
+npm run dev      # 默认 http://localhost:5173/
+npm test         # Vitest
+npm run build    # 生产构建到 dist/
+npm run preview  # 预览生产构建
 ```
 
-If there is no `package.json`, it is a plain HTML site: open `index.html` or serve the folder with any static server.
+## 主要能力
 
-## Make it yours
+- 可交互夜地球、城市灯火、大气边缘、极光与 Canvas2D 降级
+- 全球轨道、财神追焦、中天视角、优先停靠四机位
+- `1x / 3x / 6x` 飞行速度、音效开关、城市点选和飞行清单
+- 优先停靠规划器与 `#gift=` 分享链接
+- 中英文案、城市信息、雷达方位、证书和影片叠字同步切换
+- 除夕官方证书 PNG 与财神巡航 WebM 导出
 
-The brand, copy, people and products are fictional placeholders. The fastest route is to give your coding agent this
-folder plus `prompt.md` and `DESIGN.md` and ask it to swap in your content while keeping the design. Images loaded from
-media.vibefather.ai are covered by your license; download them into the project if you want to self-host them
-(see ASSETS.md for sources).
+## 文档与规格
 
-## Files
+- `ARCHITECTURE.md`：项目架构和关键实现入口
+- `DESIGN.md`：除夕财神指挥中心视觉系统
+- `GLOSSARY.md`：业务用语
+- `HANDOFF.md`：当前交接范围和验收要求
+- `openspec/specs/`：当前正式主规格
+- `openspec/changes/`：进行中的 OpenSpec 变更
 
-- `prompt.md`: the exact prompt this demo was built from, with this example's values filled in
-- `DESIGN.md`: colors, type, spacing, motion and component rules
-- `LICENSE.md`: what you can do with this kit
+本项目后续统一按完整 OpenSpec 流程执行：新需求先创建正式变更，完成 proposal、design、specs 和 tasks，再实施、验收并归档。
+
+`prompt.md` 是原始圣诞模板生成提示词，仅作历史资料，不代表当前产品目标。

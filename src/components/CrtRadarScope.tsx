@@ -23,18 +23,32 @@ function ring(ctx: Surface, x: number, y: number, r: number) {
   ctx.arc(x, y, r, 0, tau)
 }
 
+export function radarSector() {
+  return { lat: 31, lng: 121, longitudeSpan: 120, latitudeScale: 0.73 }
+}
+
+export function radarMapOffset() {
+  const sector = radarSector()
+  return {
+    x: (-4096 * 4 * sector.lng) / 360,
+    y: (-4096 * 4 * (90 + sector.lat)) / 360,
+  }
+}
+
 function coastlines(ctx: Surface, w: number, h: number) {
-  // Isolate the North Atlantic sector of the same vector map as the globe.
+  // Isolate the East Asia sector of the same vector map as the globe.
   // Rasterizing at the phosphor pitch keeps the coastlines visible but quiet.
+  const sector = radarSector()
   const mask = document.createElement('canvas')
   const pitch = 3
   mask.width = Math.ceil(w / pitch)
   mask.height = Math.ceil(h / pitch)
   const m = mask.getContext('2d', { willReadFrequently: true })!
   m.translate(mask.width / 2, mask.height / 2)
-  const factor = mask.width / ((4096 * 4 * 120) / 360)
-  m.scale(factor, factor / 0.73)
-  m.translate((-4096 * 4 * 139) / 360, (-4096 * 4 * 45) / 360)
+  const factor = mask.width / ((4096 * 4 * sector.longitudeSpan) / 360)
+  m.scale(factor, factor / sector.latitudeScale)
+  const offset = radarMapOffset()
+  m.translate(offset.x, offset.y)
   m.fill(new Path2D(geography.land), 'evenodd')
   m.globalCompositeOperation = 'destination-out'
   m.fill(new Path2D(geography.lakes), 'evenodd')
@@ -44,7 +58,7 @@ function coastlines(ctx: Surface, w: number, h: number) {
     for (let x = 0; x < mask.width; x++) {
       const a = land[(y * mask.width + x) * 4 + 3]
       if (!a) continue
-      ctx.globalAlpha = a > 230 ? 0.18 : 0.26 * (a / 230)
+      ctx.globalAlpha = a > 230 ? 0.3 : 0.42 * (a / 230)
       ctx.fillRect(x * pitch, y * pitch, 1.05, 1.05)
     }
   }

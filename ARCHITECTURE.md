@@ -2,7 +2,8 @@
 
 本文档根据源码拆解与本地运行核对整理，覆盖项目定位、技术栈、目录结构、运行时架构、功能清单、写死配置、设计规范，以及后续改成个人站点时的修改入口。
 
-- 项目路径：`santa-global-flight-radar-command`
+- 项目路径：`/Users/ouyangding/Downloads/santa-global-flight-radar-command`
+- 当前分支：`feat/god-of-wealth-flight`
 - 当前语言：默认中文，可切换英文；语言偏好记在浏览器本地
 - 当前默认主题：财神除夕指挥中心 / God of Wealth New Year's Eve Command / 欧阳 / 上海
 - 文档用途：先把项目结构和功能固定下来，再按个人信息和目标样式改源码
@@ -20,7 +21,7 @@
 - 可分享的 `#gift=` 任务链接
 - 除夕官方证书 PNG 与 20 秒财神巡航 WebM
 
-产品气质仍是「复古航天测控中心」：深空底、荧光绿雷达、金色城市灯火。本轮已把可见文案改成除夕财神主题；3D 飞行模型仍沿用原造型，下一轮再换成财神送元宝。
+产品气质仍是「复古航天测控中心」：深空底、荧光绿雷达、金色城市灯火。可见文案、飞行形象和品牌图标已完成除夕财神主题；飞行形象为本地透明底的红袍财神踩金元宝素材 `src/assets/caishen-flight.png`，当前尺寸 309×320、约 137KB。
 
 | 项 | 内容 |
 |---|---|
@@ -55,8 +56,8 @@
 | 样式 | Tailwind CSS 3.4 + 手写 CSS（`src/style.css`、`planner.css`、`export.css`） |
 | 3D | `three`、`@types/three`，含 `OrbitControls` |
 | 图标 | `lucide-react` |
-| 字体 | `@fontsource/space-grotesk` 500/600/700、`@fontsource/inter` 400/500/600、`@fontsource/jetbrains-mono` 400/500/600 |
-| 字体范围 | 仅打包 Latin 子集 |
+| 字体 | `@fontsource/space-grotesk` 500/600/700、`@fontsource/inter` 400/500/600、`@fontsource/jetbrains-mono` 400/500/600、`@fontsource/noto-sans-sc` 400/500/600/700 |
+| 字体范围 | 英文使用 Latin 子集；中文使用本地打包的 Noto Sans SC 简体中文字体 |
 | 构建 | `tsc --noEmit && vite build`，`sourcemap: false`，`three` 独立 vendor chunk |
 | 音频 | 浏览器 Web Audio API，现场合成，无音频文件 |
 | 导出 | Canvas PNG + `MediaRecorder` WebM |
@@ -70,7 +71,7 @@ npm run build    # 生产构建到 dist/
 npm run preview  # 预览构建结果
 ```
 
-仓库当前不是 Git 仓库。提示词要求 Playwright 覆盖 1440x900、1920x1080、390x844 和 `prefers-reduced-motion`，源码中没有测试文件。
+仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 14 个测试文件、37 项测试；浏览器验收仍覆盖桌面、约 390px 宽度和 `prefers-reduced-motion`。
 
 ---
 
@@ -290,7 +291,7 @@ index.html
 - 南北极冰盖
 - 自定义 GLSL：地球光照、菲涅尔边缘、北极微光
 - 独立大气层网格，蓝色边缘光晕
-- 北极极光冠 + Canvas 极光帷幕
+- 北极极光冠 + Canvas 极光帷幕，主色为暖金 / 暗红，少量冷色保留夜空层次
 - 程序化星空与轨道刻度环
 
 交互：
@@ -360,7 +361,7 @@ index.html
 |---|---|
 | Global Orbit | 全球构图；默认上海时从东亚一侧看地球 |
 | God of Wealth Chase | 镜头跟随飞行器，飞行器放大 |
-| Zenith View | 可见名称改为中天视角；本轮镜头仍看向极地区域，突出极光与冰盖 |
+| Zenith View | 中天视角；镜头俯视当前优先停靠城市上空，默认上海时目标约为 `{ lat: 49.2304, lng: 121.4737 }` |
 | Priority Stop | 对准金色优先城市并拉近 |
 
 切换机位约 1.25 秒平滑转向。用户拖拽地球时退回全球轨道。锁定优先站后自动切到 Priority Stop。
@@ -370,7 +371,7 @@ index.html
 桌面约 296px 半透明纵栏，贴右侧，不挡地球中心。
 
 - 标题 `Flight Telemetry` + `ONLINE`
-- Canvas2D CRT 雷达屏：北大西洋岸线、距离圈、N/E/S/W、`500 NM`、扫描光束、空域回波点、中心红色飞行点，约 40fps
+- Canvas2D CRT 雷达屏：东亚岸线、距离圈、中英方位、`500 NM`、扫描光束、空域回波点、中心红色飞行点，约 40fps
 - `已派送元宝`：从 `2,418,920,410` 起持续跳动
 - `速度`：约 8.42 Mach，带轻微波动
 - `高度`：约 32,480 ft，带轻微波动
@@ -378,7 +379,7 @@ index.html
 - `Next Waypoint` + `ETA`，点击可追踪下一站
 - `Priority Stop` 卡：城市 · 收礼人，旁边可复制任务链接
 - `Flight Manifest`：打开航线清单
-- 页脚模板署名链接
+- 页脚模板署名已移除
 
 这些读数由本地公式模拟，不接真实航班或礼物数据。
 
@@ -387,7 +388,7 @@ index.html
 - 礼物数：`2418920410 + t * 32746 + 1403 * sin(t / 2)`
 - 马赫：`8.42 + 0.14 * sin(t * 0.42) + 0.03 * sin(t * 1.65)`
 - 高度：`32480 + 425 * sin(t * 0.22) + 45 * sin(t * 0.7)`
-- 胡萝卜：`94 - (floor(t / 93) % 21)`
+- 金元宝储备：`94 - (floor(t / 93) % 21)`
 - 数字格式：`en-US`
 
 ### 5.6 飞行清单抽屉
@@ -424,14 +425,14 @@ index.html
 
 Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copenhagen, Delhi, Dublin, Edinburgh, Helsinki, Hong Kong, Honolulu, Istanbul, Jakarta, Lagos, Lima, Lisbon, Madrid, Manila, Melbourne, Miami, Montreal, Nairobi, Prague, Rio de Janeiro, Rome, Rovaniemi, San Francisco, Santiago, Seattle, Shanghai, Stockholm, Taipei, Vienna, Warsaw, Washington D.C., Zurich，以及航线中的 20 城和 Toronto。
 
-每座城都有国家、当地问候语、模拟天气。问候语含英语、西语、法语、北欧语、中文拼音等。自定义城市使用统一占位：国家 `Custom waypoint`，天气 `Awaiting weather report`，问候 `Merry Christmas!`。
+每座城都有国家、当地问候语、模拟天气。中国城市在中文界面显示「恭喜发财」，英文界面显示 `Gong Xi Fa Cai`；其他城市使用当地语言的新年问候。自定义城市占位随界面语言切换：中文为「自定义航点 / 等待天气报告 / 恭喜发财」，英文为 `Custom waypoint / Awaiting weather report / Happy New Year`。
 
 ### 5.8 `#gift=` 分享
 
 - 打开带 hash 的链接会还原优先站，并切到 Priority Stop
 - 非法 hash 回退默认任务
 - 复制失败时提示框给出可全选链接
-- 已实测：中文收礼人「乐乐」可通过 hash 正确显示；界面其余文案仍为英文
+- 已实测：中文收礼人「乐乐」可通过 hash 正确显示；界面语言仍由当前访客偏好或默认中文决定
 
 ### 5.9 音效
 
@@ -454,8 +455,8 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 - 预览即最终画稿
 - 2× 分辨率，2400×1600
-- 内容：指挥中心名、Flight Clearance、收礼人、优先城市、经纬度、礼物、金色印章、Santa Claus 签名
-- 文件名：`North-Pole-Flight-Clearance-{收礼人}.png`
+- 内容：指挥中心名、飞行放行、收礼人、优先城市、经纬度、礼物、金色印章、财神签名；中英文案随界面语言切换
+- 文件名：中文 `除夕官方证书-{收礼人}.png`，英文 `New-Years-Eve-Certificate-{收礼人}.png`
 
 财神巡航影片 WebM：
 
@@ -464,7 +465,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 - 有进度条，可取消
 - 录完可回放、重录、下载
 - 浏览器不支持 `MediaRecorder` 时仍可导出证书
-- 文件名：`Sleigh-Intercept-{收礼人}.webm`
+- 文件名：中文 `财神巡航-{收礼人}.webm`，英文 `God-of-Wealth-Cruise-{收礼人}.webm`
 
 ### 5.11 降级、性能与无障碍
 
@@ -500,7 +501,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 默认城市在 `cityContent` 中的显示名 | `src/content.ts` → `cityContent.SHA` | Shanghai |
 | 飞行呼号 | `src/content.ts` → `content.stage.sleigh` | `God of Wealth-01` |
 | 雷达识别码 | `src/content.ts` → `content.hud.identifier` | `GOD OF WEALTH` |
-| 页脚署名 | `src/content.ts` → `content.footer` | Template by VibeFather |
+| 页脚署名 | 已从界面移除 | 不再显示 Template by VibeFather |
 | 品牌图标 | `gold-ingot.svg`，`index.html` favicon | 金元宝图形 |
 | 全部按钮、HUD、弹窗、证书、影片叠字 | `src/content.ts`、`src/i18n/zh.ts` | 中英两套文案 |
 | 城市英文名、国家、问候、天气 | `src/content.ts` → `cityContent` | 61 条城市内容 |
@@ -533,7 +534,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 大气与极光 | `src/globe/atmosphereShader.ts`、`polarCurtain.ts` |
 | 航线颜色与虚实 | `src/globe/flightArcs.ts` → `drawRoutes` |
 | 信标大小与金色标签 | `src/globe/beacons.ts` |
-| 财神飞行形象 | `src/assets/caishen-flight.png`、`src/globe/flightSprite.ts` |
+| 财神飞行形象 | `src/assets/caishen-flight.png`（309×320，约 137KB）、`src/globe/flightSprite.ts`（绘制盒 56×58） |
 | 雷达屏外观 | `src/components/CrtRadarScope.tsx` |
 | 证书版式 | `src/exporters/certificate.ts` |
 | 影片时长与码率 | `src/exporters/exportRadar.ts`：20 秒、60fps、6 Mbps |
@@ -556,7 +557,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 - `content.command`：顶栏
 - `content.stage`：地球舞台
 - `content.hud`：遥测
-- `content.footer`：页脚
+- `content.footer`：历史模板页脚字段，当前界面不再渲染
 - `plannerContent`：规划器与清单
 - `exportContent`：导出与证书画稿
 - `cityContent`：城市名、国家、问候、天气
@@ -628,7 +629,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 - WebGL `pixelRatio` 上限 1.5
 - 无 WebGL2 时提供 Canvas2D 地球降级
 
-页脚默认保留 `Template by VibeFather` 链接。许可证为 CC BY-NC 4.0，非商用；商用需另行获得授权。
+页脚模板署名已从界面移除。许可证仍为 CC BY-NC 4.0，非商用；商用需另行获得授权。
 
 ---
 
@@ -636,10 +637,10 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 | 提示词描述 | 当前实现 |
 |---|---|
-| 界面按英文模板生成 | 现状如此，全英文 |
+| 界面按英文模板生成 | 默认中文，可切换英文，并记忆访客语言偏好 |
 | 30+ 可选城市 | 实际 60 座，另支持自定义坐标 |
 | 22+ 模块化 TypeScript 文件 | 已拆分，且多于 22 个源文件 |
-| Playwright 多视口测试 | 仓库中无测试文件 |
+| Playwright 多视口测试 | 仓库使用 Vitest；当前 14 个测试文件、37 项测试，浏览器验收另行执行 |
 | 大气色 | 文档间存在 `#60A5FA` 与 `#93C5FD` 两种写法 |
 | 打开即全球轨道 | 无 hash 时如此；带 `#gift=` 打开会直接进入优先停靠机位 |
 
@@ -695,10 +696,10 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 
 在改成个人信息站点时，建议按这个顺序动，避免漏改默认任务：
 
-1. 确定指挥中心名称、默认收礼人、默认城市、礼物、寄语、是否保留页脚署名
-2. 改 `src/content.ts` 与 `index.html` 的标题、语言和默认任务
-3. 若默认城市不是 Toronto，同步改 `worldCities.ts`、`flightArcs.ts`、`radarGlobeEngine.ts`
-4. 决定界面语言；若做中文，补中文字体并检查 Canvas 标签与证书排版
+1. 确定指挥中心名称、默认收礼人、默认城市、礼物和寄语；页脚模板署名保持移除
+2. 改 `src/content.ts`、`src/i18n/zh.ts` 与 `index.html` 的标题、语言和默认任务
+3. 若默认城市不是上海，同步改 `worldCities.ts`、`flightArcs.ts`、`radarGlobeEngine.ts`
+4. 保留现有中英双语和本地 Noto Sans SC，并检查 Canvas 标签与证书排版
 5. 按需要调整航线城市、可选城市、配色、飞行呼号、证书文案
 6. 本地跑通：默认打开、规划器锁定、`#gift=` 分享、证书导出、移动端布局
 

@@ -1,4 +1,5 @@
 import { locationVector, type Projection, TAU } from './math'
+import { auroraPalette } from './visualPalette'
 
 const ribbons = Array.from({ length: 288 }, (_, i) => {
   const a = (TAU * i) / 288,
@@ -30,10 +31,11 @@ export function polarCurtain(
     if (f < 0.27) continue
     ctx.globalAlpha = f * f * 0.25
     const g = ctx.createLinearGradient(from.x, from.y, to.x, to.y)
-    g.addColorStop(0, '#13ccaf00')
-    g.addColorStop(0.29, '#32f6b8')
-    g.addColorStop(0.62, '#2cadd477')
-    g.addColorStop(1, '#5d82ff00')
+    g.addColorStop(0, `${auroraPalette.crimson}00`)
+    g.addColorStop(0.29, auroraPalette.crimson)
+    g.addColorStop(0.62, auroraPalette.ochre)
+    g.addColorStop(0.84, auroraPalette.lightGold)
+    g.addColorStop(1, `${auroraPalette.gold}00`)
     ctx.beginPath()
     ctx.moveTo(from.x, from.y)
     ctx.lineTo(to.x, to.y)

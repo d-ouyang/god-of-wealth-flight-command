@@ -16,6 +16,10 @@ export function globalOrbitLook(city: City) {
   return { lat: clamp(city.lat * 0.75, -62, 62), lng: city.lng + 19 }
 }
 
+export function zenithLook(city: City) {
+  return { lat: clamp(city.lat + 18, -62, 62), lng: city.lng }
+}
+
 export type CameraMode = 0 | 1 | 2 | 3
 export type RadarEvents = {
   telemetry: (frame: FlightFrame) => void
@@ -181,7 +185,7 @@ export class RadarGlobeEngine {
         : mode === 1
           ? this.flight.frame().pos.clone().normalize()
           : mode === 2
-            ? locationVector({ lat: 89, lng: -42 })
+            ? locationVector(zenithLook(this.priority.city))
             : locationVector(this.priority.city)
     const toZoom = city ? 1.39 : mode === 1 ? 1.76 : mode === 3 ? 1.44 : 1
     this.motion = {

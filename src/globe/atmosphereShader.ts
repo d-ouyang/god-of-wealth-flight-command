@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { locationVector, TAU } from './math'
+import { auroraPalette, rgbTriplet } from './visualPalette'
 
 const vertex = `
   varying vec2 vUv;
@@ -81,6 +82,14 @@ export function aurora() {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3))
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
   geo.setIndex(idx)
+  const glsl = (hex: string) => {
+    const [r, g, b] = rgbTriplet(hex)
+    return `vec3(${r},${g},${b})`
+  }
+  const crimson = glsl(auroraPalette.crimson)
+  const ochre = glsl(auroraPalette.ochre)
+  const gold = glsl(auroraPalette.gold)
+  const night = glsl(auroraPalette.night)
   return new THREE.Mesh(
     geo,
     new THREE.ShaderMaterial({
@@ -99,7 +108,9 @@ export function aurora() {
       float band = .42+.29*sin(7.*x+t)+.19*sin(17.*x-t)+.16*cos(28.*x+t);
       float strands = .76+.13*cos(84.*x+t)+.07*sin(135.*x-2.*t)+.04*cos(323.*x+t);
       float alpha = smoothstep(0.,.3,vUv.y)*pow(max(0.,1.-vUv.y),2.3)*band*strands;
-      vec3 col = mix(vec3(.035,1.,.65),vec3(.09,.48,1.),vUv.y);
+      vec3 col = mix(${crimson},${ochre},smoothstep(0.,.55,vUv.y));
+      col = mix(col,${gold},smoothstep(.45,1.,vUv.y));
+      col += ${night} * pow(max(0.,1.-vUv.y),3.) * .12;
       gl_FragColor = vec4(col,alpha*1.35);
     }`,
     }),

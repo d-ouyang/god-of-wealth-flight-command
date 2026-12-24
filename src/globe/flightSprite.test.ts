@@ -1,8 +1,23 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { drawFlightSprite, flightSpriteBox } from './flightSprite'
 
+const spriteFile = readFileSync(resolve(process.cwd(), 'src/assets/caishen-flight.png'))
+
 describe('flight sprite', () => {
-  it('keeps the existing vehicle draw size', () => {
+  it('keeps the local asset within the size and resolution budget', () => {
+    expect(spriteFile.subarray(0, 8)).toEqual(
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
+    )
+    const width = spriteFile.readUInt32BE(16)
+    const height = spriteFile.readUInt32BE(20)
+    expect(Math.max(width, height)).toBeGreaterThanOrEqual(256)
+    expect(Math.max(width, height)).toBeLessThanOrEqual(320)
+    expect(spriteFile.byteLength).toBeLessThan(180 * 1024)
+  })
+
+  it('keeps the existing flight sprite draw size', () => {
     expect(flightSpriteBox.h).toBe(58)
     expect(flightSpriteBox.w).toBeGreaterThan(50)
     expect(flightSpriteBox.w).toBeLessThan(70)
