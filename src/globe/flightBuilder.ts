@@ -6,6 +6,11 @@ import { getMessages } from '../i18n/messages'
 
 export type FlightPose = Point & { scale: number; dir: number; angle: number; visible: boolean }
 
+/** Keeps the God of Wealth proportional to the arc between two waypoints. */
+export function flightScale(mode: number, r: number, w: number): number {
+  return (mode === 1 ? 1.45 : 0.9) * Math.max(0.58, Math.min(1.05, r / 300, w / 435))
+}
+
 export function pose(
   frame: FlightFrame,
   project: Projection,
@@ -23,7 +28,7 @@ export function pose(
     ...p,
     angle,
     dir,
-    scale: (mode === 1 ? 1.76 : 1) * Math.max(0.61, Math.min(1.36, r / 300, w / 435)),
+    scale: flightScale(mode, r, w),
     y: p.y + 2.2 * Math.sin(time * 2.4),
     visible: p.z > 0 || frame.pos.lengthSq() - p.z * p.z > 1.005,
   }

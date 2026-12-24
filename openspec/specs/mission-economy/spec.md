@@ -144,7 +144,7 @@
 
 ### Requirement: 顶栏键盘快捷键与无障碍保持
 
-`CommandHeader` MUST 用 `useEffect` 绑定并在清理时移除 `keydown` 监听：数字键 1-4 触发 `view(0..3)`，`+`/`-` 在既有速度档位间切换并调用 `setSpeed`，`S` 触发 `toggle()`，`E` 触发 `openExport()`。焦点位于 input、textarea、select 或 contenteditable 内时 MUST NOT 触发快捷键，且 MUST NOT 新增 prop。
+`CommandHeader` MUST 用 `useEffect` 绑定并在清理时移除 `keydown` 监听：数字键 1-4 触发 `view(0..3)`，`+`/`-` 在速度档位间切换并调用 `setSpeed`，`S` 触发 `toggle()`，`E` 触发 `openExport()`。焦点位于 input、textarea、select 或 contenteditable 内时 MUST NOT 触发快捷键，且 MUST NOT 新增 prop。
 
 #### Scenario: 数字键切换机位
 - **WHEN** 页面焦点在主体上并按下数字键 1 至 4
@@ -152,7 +152,7 @@
 
 #### Scenario: 速度档位切换
 - **WHEN** 按下 `+` 或 `-`
-- **THEN** `setSpeed` 收到既有 `1x/3x/6x` 档位中的相邻值且不会越界
+- **THEN** `setSpeed` 收到 `1x/2x/3x` 对应实际值 `3/6/9` 中的相邻值且不会越界
 
 #### Scenario: 音效与导出
 - **WHEN** 按下 `S` 或 `E`

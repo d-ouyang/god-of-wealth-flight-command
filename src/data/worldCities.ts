@@ -78,9 +78,9 @@ function buildRoute(codes: (keyof typeof cityContent)[]): City[] {
 
 export const routeCities: City[] = buildRoute([
   'NYC', 'LON', 'REK', 'OSL', 'PAR', 'IST', 'CAI', 'CPT', 'DXB',
-  'BOM', 'DEL', 'KMG', 'BKK', 'SIN', 'SYD', 'TPE', 'HKG', 'CAN',
-  'SZX', 'SYX', 'XMN', 'HGH', 'SHA', 'NKG', 'HET', 'PEK', 'LHW',
-  'XIY', 'URC', 'LXA', 'HRB', 'SEL', 'TYO', 'ANC', 'YVR', 'LAX',
+  'BOM', 'DEL', 'BKK', 'SIN', 'SYD', 'TPE', 'HKG', 'SZX', 'CAN',
+  'XMN', 'HGH', 'SHA', 'NKG', 'SYX', 'KMG', 'LXA', 'URC', 'LHW',
+  'XIY', 'HET', 'PEK', 'HRB', 'SEL', 'TYO', 'ANC', 'YVR', 'LAX',
   'MEX', 'BUE', 'SAO', 'CHI',
 ])
 

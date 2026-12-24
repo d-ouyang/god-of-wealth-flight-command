@@ -13,7 +13,7 @@ import { useLocale } from '../i18n/LocaleContext'
 import type { CameraMode } from '../globe/radarGlobeEngine'
 
 const rigs = [Globe2, Telescope, Snowflake, Crosshair]
-const speedTiers = [1, 3, 6]
+const speedTiers = [3, 6, 9]
 type HeaderProps = {
   compact: boolean
   mode: CameraMode
@@ -117,9 +117,9 @@ export function CommandHeader({
           </button>
         </div>
         <div role="group" aria-label={c.speed} className="speeds">
-          {[1, 3, 6].map((s) => (
+          {speedTiers.map((s, i) => (
             <button key={s} onClick={() => setSpeed(s)} aria-pressed={s === speed}>
-              {s}x
+              {i + 1}x
             </button>
           ))}
         </div>

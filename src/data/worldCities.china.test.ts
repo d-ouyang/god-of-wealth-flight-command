@@ -89,6 +89,25 @@ describe('china-route-favor city data', () => {
     }
   })
 
+  it('keeps all Chinese cities in one contiguous block on the global route', () => {
+    const codes = codesOf(routeCities)
+    const chinaIndices = codes
+      .map((code, index) => (CHINA_CODES.has(code) ? index : -1))
+      .filter((index) => index >= 0)
+    expect(chinaIndices).toHaveLength(17)
+    for (let i = 1; i < chinaIndices.length; i++) {
+      expect(chinaIndices[i], `gap before Chinese city ${i}`).toBe(chinaIndices[i - 1] + 1)
+    }
+    const between = codes
+      .slice(chinaIndices[0], chinaIndices[chinaIndices.length - 1] + 1)
+      .filter((code) => !CHINA_CODES.has(code))
+    expect(between).toEqual([])
+    const kmg = codes.indexOf('KMG')
+    expect(codes[kmg - 1], 'KMG previous stop').toBe('SYX')
+    expect(codes[kmg + 1], 'KMG next stop').toBe('LXA')
+    expect(codes).not.toContain('CTU')
+  })
+
   it('keeps the original East Asia and Oceania order in the long routes', () => {
     expect(ascending(sequenceIndices(routeCities))).toBe(true)
     expect(codesOf(eastAsiaCities).filter((code) => EAST_ASIA_BASE.includes(code))).toEqual(EAST_ASIA_BASE)

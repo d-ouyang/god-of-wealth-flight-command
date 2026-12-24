@@ -477,3 +477,14 @@ npm run preview
 - 浏览器核对：两读数初始 `2,418,920,410` / `0`；6x 飞抵上海后追焦按钮选中、中国投放 `+75,188` 更新至 `2,418,995,598`、储备 94 → 84、最近派送显示「上海 投放 +75,188」；飞行清单四模式 40 / 20 / 20 / 12；390px 无横向溢出；无脚本错误
 - 未验证项：离开中国区域后的自动恢复需长时间飞离东亚，浏览器未实机等待，由 `autoFocus.test.ts` 状态机用例覆盖
 - 归档提交：`0c88e20` — `Archive the China focus, collection and city expansion change`
+
+## 本轮完成记录（七）（2026-12-25）：呼号、国内连续航段、比例、侧栏与速度档
+
+- 执行方式：按 `tasks.md` 7 节 TDD 实施并验收
+- 呼号：「财神爷」/ `God of Wealth`（不再带 `-01`），`stage.callsign`、`flightBadgeLabel` 与 3 个测试同步
+- 国内连续航段：`routeCities` 重排为 40 站，17 个中国城市连续成段 `TPE → HKG → SZX → CAN → XMN → HGH → SHA → NKG → SYX → KMG → LXA → URC → LHW → XIY → HET → PEK → HRB`（`KMG` 前后为 `SYX` / `LXA`，不再直接连曼谷/德里）；既有九站顺序仍递增，总数 40 不变
+- 飞行器比例：新增 `flightScale(mode, r, w)`（普通 0.9 / 追焦 1.45，clamp 0.58–1.05）；1440 宽普通 ≈0.945、追焦 ≈1.5225，390 宽 ≈0.522 / 0.841
+- 遥测侧栏：压缩 `.radar-screen`（16.5vh）、`.gifts` / `.gifts.collected` / `.readouts` / `.reserve` / 卡片 padding 与字号；`.telemetry` 加 `min-height: 0; overflow-y: auto; scrollbar-width: none`；实测 1440×900 底部清单 841（<900）、1440×820 → 783（<820）、1440×980 → 942（<980）、1280×720 → 712（<720）、390×844 → 828（<844）
+- 速度档：按钮 `1x / 2x / 3x`，实际倍率 `3 / 6 / 9`；默认 `1x` = 旧 `3x`；`+/-` 快捷键与 `aria-pressed` 基于 `[3,6,9]`
+- 验证：40 测试文件 / 181 项全部通过；`npm run build`；`npm run test:e2e` 5 场景（含桌面侧栏底部不出视口、速度按钮 `1x/2x/3x`、`3x` 下自动追焦）；`openspec validate --all --strict` 归档前 21 项通过
+- 浏览器核对：呼号牌显示「财神爷」、飞行器明显缩小、侧栏完整显示到底部「飞行清单」、速度按钮与自动追焦正常、无脚本错误

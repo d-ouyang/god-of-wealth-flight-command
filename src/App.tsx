@@ -38,7 +38,7 @@ export function App() {
   const [locked, setLocked] = useState(hasGiftHash)
   const [priority, setPriority] = useState(() => (hasGiftHash() ? readPriority() : defaultPriorityFor(readLocale())))
   const [frame, setFrame] = useState(() => new Flight(priority).frame())
-  const [speed, setSpeed] = useState(1)
+  const [speed, setSpeed] = useState(3)
   const [mode, setMode] = useState<CameraMode>(0)
   const [audio] = useState(() => new RadarAudio())
   const [sound, setSound] = useState(false)

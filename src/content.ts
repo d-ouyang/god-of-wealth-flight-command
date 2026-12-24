@@ -28,7 +28,7 @@ export const content = {
     home: 'Reset globe view',
     orbit: 'Drag to orbit',
     scroll: 'Scroll to zoom',
-    callsign: 'God of Wealth-01',
+    callsign: 'God of Wealth',
     for: 'For',
     priority: 'Priority stop',
     close: 'Close city details',

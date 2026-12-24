@@ -12,7 +12,7 @@ function renderHeader(locale: 'zh' | 'en', setLocale = vi.fn()) {
         compact={false}
         mode={0}
         view={() => undefined}
-        speed={1}
+        speed={3}
         setSpeed={() => undefined}
         sound={false}
         toggle={() => undefined}
@@ -40,6 +40,15 @@ describe('CommandHeader language switch', () => {
     renderHeader('en')
     expect(screen.getByLabelText("God of Wealth New Year's Eve Command")).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Schedule City' })).toBeInTheDocument()
+  })
+
+  it('shows 1x / 2x / 3x speeds and marks the active tier', () => {
+    renderHeader('zh')
+    for (const label of ['1x', '2x', '3x']) {
+      expect(screen.getByRole('button', { name: label })).toBeInTheDocument()
+    }
+    expect(screen.getByRole('button', { name: '1x' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('button', { name: '2x' })).toHaveAttribute('aria-pressed', 'false')
   })
 
   it('switches locale when EN is clicked', async () => {

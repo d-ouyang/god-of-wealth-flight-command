@@ -11,7 +11,7 @@ type Spies = {
   schedule: ReturnType<typeof vi.fn>
 }
 
-function header(speed = 1, children?: React.ReactNode) {
+function header(speed = 3, children?: React.ReactNode) {
   const spies: Spies = {
     view: vi.fn(),
     setSpeed: vi.fn(),
@@ -55,28 +55,28 @@ describe('CommandHeader keyboard shortcuts', () => {
     expect(spies.view.mock.calls).toEqual([[0], [1], [2], [3]])
   })
 
-  it('steps + and - through the existing speed tiers without overshooting', () => {
-    const first = header(1)
+  it('steps + and - through the 3 / 6 / 9 speed tiers without overshooting', () => {
+    const first = header(3)
     press('+')
-    expect(first.spies.setSpeed).toHaveBeenCalledWith(3)
+    expect(first.spies.setSpeed).toHaveBeenCalledWith(6)
     press('-')
     expect(first.spies.setSpeed).not.toHaveBeenCalledWith(0)
     cleanup()
 
-    const mid = header(3)
+    const mid = header(6)
     press('-')
     press('=')
-    expect(mid.spies.setSpeed.mock.calls).toEqual([[1], [6]])
+    expect(mid.spies.setSpeed.mock.calls).toEqual([[3], [9]])
     cleanup()
 
-    const top = header(6)
+    const top = header(9)
     press('+')
     press('-')
     expect(top.spies.setSpeed).toHaveBeenCalledTimes(1)
-    expect(top.spies.setSpeed).toHaveBeenCalledWith(3)
+    expect(top.spies.setSpeed).toHaveBeenCalledWith(6)
     cleanup()
 
-    const bottom = header(1)
+    const bottom = header(3)
     press('_')
     expect(bottom.spies.setSpeed).not.toHaveBeenCalled()
   })
@@ -93,7 +93,7 @@ describe('CommandHeader keyboard shortcuts', () => {
 
   it('ignores shortcuts inside text fields and contenteditable', () => {
     const { spies } = header(
-      1,
+      3,
       <>
         <input data-testid="field" />
         <textarea data-testid="area" />

@@ -81,11 +81,20 @@ async function scenario(browser, { name, viewport, reducedMotion = 'no-preferenc
     assert(await page.getByRole('button', { name: '中文', exact: true }).isVisible(), '缺少中文按钮')
     assert(await page.getByRole('button', { name: 'EN', exact: true }).isVisible(), '缺少 EN 按钮')
     assert((await page.locator('.camera-rigs button').count()) === 4, '机位按钮不是 4 个')
-    for (const speed of ['1x', '3x', '6x']) {
+    for (const speed of ['1x', '2x', '3x']) {
       assert(await page.getByRole('button', { name: speed, exact: true }).isVisible(), `缺少速度 ${speed}`)
     }
     const width = await page.evaluate(() => document.body.scrollWidth)
     assert(width <= viewport.width + 1, `页面横向溢出：${width} > ${viewport.width}`)
+    if (viewport.width > 800) {
+      const sidebarBottom = await page
+        .locator('.panel.manifest')
+        .evaluate((el) => Math.round(el.getBoundingClientRect().bottom))
+      assert(
+        sidebarBottom <= viewport.height,
+        `遥测栏底部被裁切：${sidebarBottom} > ${viewport.height}`,
+      )
+    }
     steps.push('default')
 
     await page.getByRole('button', { name: '飞行清单', exact: true }).click()
@@ -98,7 +107,7 @@ async function scenario(browser, { name, viewport, reducedMotion = 'no-preferenc
     await page.waitForTimeout(150)
     steps.push('manifest')
 
-    await page.getByRole('button', { name: '6x', exact: true }).click()
+    await page.getByRole('button', { name: '3x', exact: true }).click()
     const chase = page.locator('.camera-rigs button').nth(1)
     const arriveBy = Date.now() + 12000
     while (Date.now() < arriveBy && (await chase.getAttribute('aria-pressed')) !== 'true') {

@@ -84,7 +84,8 @@
 - **THEN** 雷达屏方位显示「北」「东」「南」「西」
 
 ### Requirement: 仪表原文保持不翻译
-数字分组以及 `Mach`、`ETA`、`LIVE`、`ft`、`NM` MUST 保持原样，MUST NOT 随界面语言改写。飞行呼号 MUST 跟随界面语言：中文为「财神-01」，英文为 `God of Wealth-01`。其余 HUD 说明文字 MUST 随界面语言切换。
+
+数字分组以及 `Mach`、`ETA`、`LIVE`、`ft`、`NM` MUST 保持原样，MUST NOT 随界面语言改写。飞行呼号 MUST 跟随界面语言：中文为「财神爷」，英文为 `God of Wealth`。其余 HUD 说明文字 MUST 随界面语言切换。
 
 #### Scenario: 中文界面保留仪表原文
 - **WHEN** 当前界面语言为中文

@@ -43,7 +43,7 @@
 | 优先城市 | 上海 `SHA` | 金色信标、默认航线插入点 |
 | 礼物清单 | 「老婆的冰激凌和念念的玩偶」 | 中英界面都保留这句中文原文 |
 | 调度寄语 | 「今夜月色真美」 | 中英界面都保留这句中文原文 |
-| 飞行呼号 | 中文「财神-01」/ 英文 `God of Wealth-01` | 地球上的飞行器标签 |
+| 飞行呼号 | 中文「财神爷」/ 英文 `God of Wealth` | 地球上的飞行器标签 |
 | 雷达识别码 | 中文「财神」/ 英文 `GOD OF WEALTH` | HUD 文案字段，当前界面未单独突出展示 |
 
 ---
@@ -73,7 +73,7 @@ npm run build    # 生产构建到 dist/
 npm run preview  # 预览构建结果
 ```
 
-仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 39 个测试文件、176 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
+仓库当前是 Git 仓库，基线分支为 `feat/god-of-wealth-flight`。项目使用 Vitest，当前有 40 个测试文件、181 项测试；另有 `npm run test:e2e` 的 Playwright 自动化验收，覆盖 `1440×900`、`1920×1080`、`390×844` 和 `prefers-reduced-motion: reduce`。
 
 ---
 
@@ -279,7 +279,7 @@ index.html
 
 - 品牌按钮：金元宝图标 + 指挥中心名称，点击回到全球轨道
 - 4 个机位：全球轨道 / 财神追焦 / 中天视角 / 优先停靠
-- 飞行速度：`1x` / `3x` / `6x`
+- 飞行速度：`1x` / `2x` / `3x`（对应引擎倍率 `3` / `6` / `9`，默认 `1x` 即 3 倍）
 - 音效开关：默认静音，首次打开才创建 `AudioContext`
 - 键盘快捷键：1-4 切机位、`+` / `-` 调速、`S` 音效开关、`E` 导出；输入框 / 组合键 / IME 状态下不触发
 - `Schedule City`：打开优先停靠规划器
@@ -329,10 +329,10 @@ index.html
 ### 5.3 财神飞行与派送
 
 - 飞行形象是红袍财神，脚下踩着金元宝
-- 飞行形象旁显示「财神-01」或 `God of Wealth-01`
+- 飞行形象旁显示「财神爷」或 `God of Wealth`
 - 沿抬升大圆航线飞行，带金色星尘尾迹
 - 飞抵中国区域城市时出现金色涟漪环和下落小礼物并播放投放音效（bells）；飞抵区域外城市时出现向心收拢涟漪并播放收取音效（collect）
-- 默认 40 城闭环（全球巡游模式），中国城市 17 个（含哈尔滨、乌鲁木齐、拉萨、昆明、三亚、呼和浩特、兰州、厦门）；四种航线模式可在飞行清单切换
+- 默认 40 城闭环（全球巡游模式），中国城市 17 个（含哈尔滨、乌鲁木齐、拉萨、昆明、三亚、呼和浩特、兰州、厦门），且在航线中连续成段（`TPE → HKG → SZX → CAN → XMN → HGH → SHA → NKG → SYX → KMG → LXA → URC → LHW → XIY → HET → PEK → HRB`），昆明位于三亚与拉萨之间；四种航线模式可在飞行清单切换
 - 进入中国区域（位置穿越或飞抵中国城市）且当前为全球轨道时自动切到追焦并放大到 1.9x，离开 1.5° 滞回后恢复；手动操作优先，减少动效下即时切换
 - 锁定新城市或「设为下一站」后从当前位置改航
 
@@ -393,7 +393,7 @@ index.html
 - `Flight Manifest`：打开航线清单
 - 页脚模板署名已移除
 
-元宝计数与储备由 `src/store/missionStatsStore.ts` 的模块级 store 驱动，持久化在独立 `localStorage` 键；飞抵由 `Flight.arrivalSeq` 显式序号去重，`cityBehavior()` 按中国区域判定投放或收取；自动聚焦由 `src/globe/autoFocus.ts` 状态机与 `isChinaPoint()` 位置判定驱动。其余仪表仍由本地公式模拟，不接真实航班或礼物数据。
+元宝计数与储备由 `src/store/missionStatsStore.ts` 的模块级 store 驱动，持久化在独立 `localStorage` 键；飞抵由 `Flight.arrivalSeq` 显式序号去重，`cityBehavior()` 按中国区域判定投放或收取；自动聚焦由 `src/globe/autoFocus.ts` 状态机与 `isChinaPoint()` 位置判定驱动。飞行器缩放由 `flightScale(mode, r, w)` 计算（普通 0.9 / 追焦 1.45，clamp 0.58–1.05）；遥测栏在 900 高等桌面视口压缩留白并以 `overflow-y: auto` 兜底，底部清单按钮不被裁切。其余仪表仍由本地公式模拟，不接真实航班或礼物数据。
 
 兼容公式（`src/store/telemetry.ts`，未传 `stats` 时）：
 
@@ -520,7 +520,7 @@ Amsterdam, Auckland, Bangkok, Barcelona, Beijing, Berlin, Bogotá, Boston, Copen
 | 默认收礼人、城市名、礼物、寄语 | `src/content.ts` → `plannerContent.initial` | Ouyang / Shanghai / 中文礼物与寄语原文 |
 | 默认优先城市坐标 | `src/data/worldCities.ts` → `shanghai` | `SHA`，31.2304, 121.4737 |
 | 默认城市在 `cityContent` 中的显示名 | `src/content.ts` → `cityContent.SHA` | Shanghai |
-| 飞行呼号 | `src/content.ts` → `content.stage.callsign` | `God of Wealth-01` |
+| 飞行呼号 | `src/content.ts` → `content.stage.callsign` | `God of Wealth`（中文「财神爷」） |
 | 雷达识别码 | `src/content.ts` → `content.hud.identifier` | `GOD OF WEALTH` |
 | 页脚署名 | 已从界面移除 | 不再显示 Template by VibeFather |
 | 品牌图标 | `gold-ingot.svg`，`index.html` favicon | 金元宝图形 |

@@ -31,7 +31,7 @@ export const zhContent = {
     home: '复位地球视角',
     orbit: '拖拽旋转',
     scroll: '滚轮缩放',
-    callsign: '财神-01',
+    callsign: '财神爷',
     for: '致',
     priority: '优先停靠',
     close: '关闭城市详情',

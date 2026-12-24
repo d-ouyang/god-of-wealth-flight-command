@@ -18,15 +18,16 @@
 - **THEN** 顶栏显示 `God of Wealth New Year's Eve Command`，且不出现 `Caishen`
 
 ### Requirement: 飞行者文案称为财神
-界面上飞行的那位 MUST 称为「财神」或 `God of Wealth`。呼号 MUST 为「财神-01」或 `God of Wealth-01`，并跟随界面语言。飞行形象 MUST 为财神脚下踩金元宝的外形，可见文案 MUST NOT 再称雪橇、驯鹿或 Santa。
+
+界面上飞行的那位 MUST 称为「财神」或 `God of Wealth`。呼号 MUST 为「财神爷」或 `God of Wealth`（不带编号），并跟随界面语言。飞行形象 MUST 为财神脚下踩金元宝的外形，可见文案 MUST NOT 再称雪橇、驯鹿或 Santa。
 
 #### Scenario: 中文界面显示财神呼号
 - **WHEN** 当前界面语言为中文，飞行者出现在地球上
-- **THEN** 呼号牌显示「财神-01」
+- **THEN** 呼号牌显示「财神爷」
 
 #### Scenario: 英文界面显示 God of Wealth 呼号
 - **WHEN** 当前界面语言为英文，飞行者出现在地球上
-- **THEN** 呼号牌显示 `God of Wealth-01`
+- **THEN** 呼号牌显示 `God of Wealth`
 
 ### Requirement: 默认任务改为欧阳与上海
 没有任务链接时，默认优先停靠 MUST 使用已确认的个人信息。中文收礼人 MUST 为「欧阳」，英文收礼人 MUST 为 `Ouyang`。默认城市 MUST 为上海，城市码 `SHA`。默认礼物 MUST 为「老婆的冰激凌和念念的玩偶」，默认寄语 MUST 为「今夜月色真美」。礼物和寄语在中英界面 MUST 都保留这两句中文原文。
